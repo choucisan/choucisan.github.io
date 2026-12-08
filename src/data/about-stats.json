@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T14:01:04.418Z",
+  "updatedAt": "2026-12-08T13:58:18.591Z",
   "github": {
     "stars": 203,
     "repos": 33,
@@ -21,7 +21,7 @@
   "huggingface": {
     "downloads": 2574,
     "totalDownloads": 2574,
-    "monthlyDownloads": 112976,
+    "monthlyDownloads": 121454,
     "projects": 16,
     "source": "https://huggingface.co/choucsan",
     "monthlySource": "https://huggingface.co/api/datasets?author=choucsan&limit=1000&full=true"
