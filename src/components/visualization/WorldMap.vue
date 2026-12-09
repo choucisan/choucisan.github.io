@@ -46,29 +46,34 @@
       />
     </g>
 
+    <g class="visitor-vue-map-pulses">
+      <Motion
+        v-for="dot in highlightedDots"
+        :key="`pulse-${dot.key}`"
+        as="circle"
+        class="visitor-vue-map-pulse"
+        :cx="dot.x"
+        :cy="dot.y"
+        :r="dot.radius * 2.1"
+        :initial="{ scale: 0.7, opacity: 0.25 }"
+        :animate="{ scale: 1.45, opacity: 0.6 }"
+        :transition="{ duration: 1.8, repeat: Infinity, repeatType: 'reverse' }"
+      />
+    </g>
+
     <g class="visitor-vue-map-points">
-      <template v-for="dot in pointDots" :key="dot.key">
-        <Motion
-          as="circle"
-          class="visitor-vue-map-pulse"
-          :cx="dot.x"
-          :cy="dot.y"
-          :r="dot.radius * 0.7"
-          :initial="{ scale: 1, opacity: 0.22 }"
-          :animate="{ scale: 1.2, opacity: 0.42 }"
-          :transition="{ duration: 1.8, repeat: Infinity, repeatType: 'reverse', delay: dot.index * 0.08 }"
-        />
-        <circle
-          :class="['visitor-vue-map-dot', { 'is-active': activeKey === dot.key }]"
-          :cx="dot.x"
-          :cy="dot.y"
-          :r="dot.radius"
-          @mouseenter="$emit('activatePoint', dot.key)"
-          @click="$emit('activatePoint', dot.key)"
-        >
-          <title>{{ dot.label }}</title>
-        </circle>
-      </template>
+      <circle
+        v-for="dot in pointDots"
+        :key="dot.key"
+        :class="['visitor-vue-map-dot', { 'is-active': activeKey === dot.key }]"
+        :cx="dot.x"
+        :cy="dot.y"
+        :r="dot.radius"
+        @mouseenter="$emit('activatePoint', dot.key)"
+        @click="$emit('activatePoint', dot.key)"
+      >
+        <title>{{ dot.label }}</title>
+      </circle>
     </g>
 
     <g v-if="activeTooltip" class="visitor-vue-map-tooltip" :transform="activeTooltip.transform">
@@ -140,16 +145,19 @@ const renderedDots = computed(() => props.dots
     };
   }));
 
+const formatNumber = (value) => new Intl.NumberFormat('en-US').format(value || 0);
+
 const pointDots = computed(() => {
   const seen = new Map();
 
   props.points.forEach((point) => {
     const coordinateKey = `${point.lat}-${point.lng}`;
-    if (!seen.has(coordinateKey)) {
+    const key = point.key ?? coordinateKey;
+    if (!seen.has(key)) {
       const [x, y] = project(point);
-      seen.set(coordinateKey, {
+      seen.set(key, {
         ...point,
-        key: point.key ?? coordinateKey,
+        key,
         renderKey: coordinateKey,
         x,
         y,
@@ -163,11 +171,12 @@ const pointDots = computed(() => {
     [dot.start, dot.end].forEach((point) => {
       if (point.isHub) return;
       const coordinateKey = `${point.lat}-${point.lng}`;
-      if (!seen.has(coordinateKey)) {
+      const key = point.key ?? coordinateKey;
+      if (!seen.has(key)) {
         const [x, y] = project(point);
-        seen.set(coordinateKey, {
+        seen.set(key, {
           ...point,
-          key: point.key ?? coordinateKey,
+          key,
           renderKey: coordinateKey,
           x,
           y,
@@ -181,14 +190,27 @@ const pointDots = computed(() => {
   return Array.from(seen.values()).map((point, index) => ({ ...point, index }));
 });
 
+const highlightedDots = computed(() => {
+  const keys = new Set();
+  if (props.activeKey) keys.add(props.activeKey);
+  props.dots.forEach((dot) => {
+    if (dot.end && !dot.end.isHub && dot.end.key) {
+      keys.add(dot.end.key);
+    }
+  });
+  if (!keys.size) return [];
+  return pointDots.value.filter((point) => keys.has(point.key));
+});
+
 const activeTooltip = computed(() => {
   if (!props.activeKey) return null;
   const point = pointDots.value.find((item) => item.key === props.activeKey);
   if (!point) return null;
 
   const city = point.city || point.place || 'Unknown location';
-  const country = point.country_name || point.country || '';
-  const count = `${point.visitors} ${point.visitors === 1 ? 'visitor' : 'visitors'}`;
+  const rawCountry = point.country_name || point.country || '';
+  const country = rawCountry.toLowerCase() === city.toLowerCase() ? '' : rawCountry;
+  const count = `${formatNumber(point.visitors)} ${point.visitors === 1 ? 'visitor' : 'visitors'}`;
   const countWidth = count.length * 6.2 + 18;
   const textWidth = Math.max(city.length, country.length) * 6.8;
   const width = Math.min(330, Math.max(190, textWidth + countWidth + 30));

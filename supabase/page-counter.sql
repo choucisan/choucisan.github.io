@@ -144,8 +144,12 @@ $$;
 grant execute on function public.record_visitor_location(text, text, text, text, text, double precision, double precision) to anon, authenticated;
 
 drop function if exists public.get_visitor_locations(integer);
+drop function if exists public.get_visitor_locations(integer, integer);
 
-create function public.get_visitor_locations(p_limit integer default 250)
+create function public.get_visitor_locations(
+  p_limit integer default 1000,
+  p_offset integer default 0
+)
 returns table(
   country_code text,
   country_name text,
@@ -161,71 +165,12 @@ language sql
 security definer
 set search_path = public
 as $$
-  with normalized as (
+  with cleaned as (
     select
-      upper(coalesce(location.country_code, '')) as country_code,
-      case
-        when upper(coalesce(location.country_code, '')) = 'CN' then 'China'
-        when upper(coalesce(location.country_code, '')) = 'SG' then 'Singapore'
-        when upper(coalesce(location.country_code, '')) = 'US' then 'United States'
-        when upper(coalesce(location.country_code, '')) = 'JP' then 'Japan'
-        else location.country_name
-      end as country_name,
-      case
-        when upper(coalesce(location.country_code, '')) = 'SG' then 'Singapore'
-        when upper(coalesce(location.country_code, '')) = 'JP'
-          and lower(coalesce(location.city, '')) = 'osaka' then 'Osaka'
-        when upper(coalesce(location.country_code, '')) = 'CN'
-          and (
-            lower(coalesce(location.region, '')) = 'beijing'
-            or lower(coalesce(location.city, '')) in ('beijing', 'chaowai', 'xicheng', 'dongcheng', 'chaoyang', 'haidian', 'fengtai', 'shijingshan', 'tongzhou')
-          ) then 'Beijing'
-        when upper(coalesce(location.country_code, '')) = 'CN'
-          and (
-            lower(coalesce(location.region, '')) = 'shanghai'
-            or lower(coalesce(location.city, '')) in ('shanghai', 'pudong', 'huangpu', 'xuhui', 'changning', 'jingan', 'minhang', 'baoshan')
-          ) then 'Shanghai'
-        when upper(coalesce(location.country_code, '')) = 'CN'
-          and (
-            lower(coalesce(location.city, '')) in ('shenzhen', 'shenzhen shi')
-            or lower(coalesce(location.region, '')) in ('shenzhen', 'shenzhen shi')
-          ) then 'Shenzhen'
-        when upper(coalesce(location.country_code, '')) = 'CN'
-          and (
-            lower(coalesce(location.city, '')) in ('guangzhou', 'guangzhou shi')
-            or lower(coalesce(location.region, '')) in ('guangzhou', 'guangzhou shi')
-          ) then 'Guangzhou'
-        else location.region
-      end as region,
-      case
-        when upper(coalesce(location.country_code, '')) = 'SG' then 'Singapore'
-        when upper(coalesce(location.country_code, '')) = 'JP'
-          and lower(coalesce(location.city, '')) = 'osaka' then 'Osaka'
-        when upper(coalesce(location.country_code, '')) = 'CN'
-          and (
-            lower(coalesce(location.region, '')) = 'beijing'
-            or lower(coalesce(location.city, '')) in ('beijing', 'chaowai', 'xicheng', 'dongcheng', 'chaoyang', 'haidian', 'fengtai', 'shijingshan', 'tongzhou')
-          ) then 'Beijing'
-        when upper(coalesce(location.country_code, '')) = 'CN'
-          and (
-            lower(coalesce(location.region, '')) = 'shanghai'
-            or lower(coalesce(location.city, '')) in ('shanghai', 'pudong', 'huangpu', 'xuhui', 'changning', 'jingan', 'minhang', 'baoshan')
-          ) then 'Shanghai'
-        when upper(coalesce(location.country_code, '')) = 'CN'
-          and (
-            lower(coalesce(location.city, '')) in ('shenzhen', 'shenzhen shi')
-            or lower(coalesce(location.region, '')) in ('shenzhen', 'shenzhen shi')
-          ) then 'Shenzhen'
-        when upper(coalesce(location.country_code, '')) = 'CN'
-          and (
-            lower(coalesce(location.city, '')) in ('guangzhou', 'guangzhou shi')
-            or lower(coalesce(location.region, '')) in ('guangzhou', 'guangzhou shi')
-          ) then 'Guangzhou'
-        when upper(coalesce(location.country_code, '')) = 'CN'
-          and lower(coalesce(location.city, '')) like '% shi'
-          then initcap(regexp_replace(location.city, '\s+shi$', '', 'i'))
-        else initcap(location.city)
-      end as city,
+      upper(coalesce(nullif(trim(location.country_code), ''), '')) as country_code,
+      nullif(trim(coalesce(location.country_name, '')), '') as raw_country_name,
+      nullif(trim(coalesce(location.region, '')), '') as raw_region,
+      nullif(trim(coalesce(location.city, '')), '') as raw_city,
       location.latitude,
       location.longitude,
       location.visits,
@@ -233,10 +178,131 @@ as $$
     from public.visitor_locations as location
     where location.latitude is not null
       and location.longitude is not null
+  ),
+  normalized as (
+    select
+      cleaned.country_code,
+      case
+        when cleaned.country_code = 'CN' then 'China'
+        when cleaned.country_code = 'SG' then 'Singapore'
+        when cleaned.country_code = 'US' then 'United States'
+        when cleaned.country_code = 'JP' then 'Japan'
+        when cleaned.country_code = 'KR' then 'South Korea'
+        when cleaned.country_code = 'GB' then 'United Kingdom'
+        when cleaned.country_code = 'HK' then 'Hong Kong'
+        when cleaned.country_code = 'TW' then 'Taiwan'
+        when cleaned.country_code = 'MO' then 'Macao'
+        when cleaned.country_code = 'RU' then 'Russia'
+        when cleaned.country_code = 'VN' then 'Vietnam'
+        when cleaned.country_code = 'NL' then 'Netherlands'
+        when cleaned.country_code = 'CZ' then 'Czechia'
+        else cleaned.raw_country_name
+      end as country_name,
+      case
+        when cleaned.country_code = 'SG' then 'Singapore'
+        when cleaned.country_code = 'HK' then 'Hong Kong'
+        when cleaned.country_code = 'MO' then 'Macao'
+        when cleaned.country_code = 'TW'
+          and lower(coalesce(cleaned.raw_city, '')) = 'taipei' then 'Taipei'
+        when cleaned.country_code = 'JP'
+          and lower(coalesce(cleaned.raw_city, cleaned.raw_region, '')) = 'osaka' then 'Osaka'
+        when cleaned.country_code = 'JP'
+          and lower(coalesce(cleaned.raw_city, cleaned.raw_region, '')) = 'tokyo' then 'Tokyo'
+        when cleaned.country_code = 'KR'
+          and lower(coalesce(cleaned.raw_city, cleaned.raw_region, '')) in ('seoul', 'incheon', 'busan', 'daegu', 'daejeon', 'gwangju', 'ulsan')
+          then initcap(lower(coalesce(cleaned.raw_city, cleaned.raw_region)))
+        when cleaned.country_code = 'KR'
+          and cleaned.raw_region is not null
+          then initcap(trim(regexp_replace(cleaned.raw_region, '(-do|\s+(province|special self-governing province|metropolitan city))$', '', 'i')))
+        when cleaned.country_code = 'CN'
+          and (
+            lower(coalesce(cleaned.raw_region, '')) = 'beijing'
+            or lower(coalesce(cleaned.raw_city, '')) in ('beijing', 'chaowai', 'xicheng', 'dongcheng', 'chaoyang', 'haidian', 'fengtai', 'shijingshan', 'tongzhou')
+          ) then 'Beijing'
+        when cleaned.country_code = 'CN'
+          and (
+            lower(coalesce(cleaned.raw_region, '')) = 'shanghai'
+            or lower(coalesce(cleaned.raw_city, '')) in ('shanghai', 'pudong', 'huangpu', 'xuhui', 'changning', 'jingan', 'minhang', 'baoshan')
+          ) then 'Shanghai'
+        when cleaned.country_code = 'CN'
+          and (
+            lower(coalesce(cleaned.raw_region, '')) = 'tianjin'
+            or lower(coalesce(cleaned.raw_city, '')) in ('tianjin', 'heping', 'nankai', 'hexi', 'binhai')
+          ) then 'Tianjin'
+        when cleaned.country_code = 'CN'
+          and (
+            lower(coalesce(cleaned.raw_region, '')) = 'chongqing'
+            or lower(coalesce(cleaned.raw_city, '')) in ('chongqing', 'yuzhong', 'jiangbei', 'yubei', 'shapingba')
+          ) then 'Chongqing'
+        when cleaned.country_code = 'CN'
+          and (
+            lower(coalesce(cleaned.raw_city, '')) in ('shenzhen', 'shenzhen shi')
+            or lower(coalesce(cleaned.raw_region, '')) in ('shenzhen', 'shenzhen shi')
+          ) then 'Shenzhen'
+        when cleaned.country_code = 'CN'
+          and (
+            lower(coalesce(cleaned.raw_city, '')) in ('guangzhou', 'guangzhou shi')
+            or lower(coalesce(cleaned.raw_region, '')) in ('guangzhou', 'guangzhou shi')
+          ) then 'Guangzhou'
+        when cleaned.country_code = 'CN'
+          and cleaned.raw_region is not null
+          then initcap(trim(regexp_replace(cleaned.raw_region, '\s+(sheng|province|shi|municipality|autonomous region)$', '', 'i')))
+        else cleaned.raw_region
+      end as region,
+      case
+        when cleaned.country_code = 'SG' then 'Singapore'
+        when cleaned.country_code = 'HK' then 'Hong Kong'
+        when cleaned.country_code = 'MO' then 'Macao'
+        when cleaned.country_code = 'TW'
+          and lower(coalesce(cleaned.raw_city, '')) = 'taipei' then 'Taipei'
+        when cleaned.country_code = 'JP'
+          and lower(coalesce(cleaned.raw_city, cleaned.raw_region, '')) = 'osaka' then 'Osaka'
+        when cleaned.country_code = 'JP'
+          and lower(coalesce(cleaned.raw_city, cleaned.raw_region, '')) = 'tokyo' then 'Tokyo'
+        when cleaned.country_code = 'CN'
+          and (
+            lower(coalesce(cleaned.raw_region, '')) = 'beijing'
+            or lower(coalesce(cleaned.raw_city, '')) in ('beijing', 'chaowai', 'xicheng', 'dongcheng', 'chaoyang', 'haidian', 'fengtai', 'shijingshan', 'tongzhou')
+          ) then 'Beijing'
+        when cleaned.country_code = 'CN'
+          and (
+            lower(coalesce(cleaned.raw_region, '')) = 'shanghai'
+            or lower(coalesce(cleaned.raw_city, '')) in ('shanghai', 'pudong', 'huangpu', 'xuhui', 'changning', 'jingan', 'minhang', 'baoshan')
+          ) then 'Shanghai'
+        when cleaned.country_code = 'CN'
+          and (
+            lower(coalesce(cleaned.raw_region, '')) = 'tianjin'
+            or lower(coalesce(cleaned.raw_city, '')) in ('tianjin', 'heping', 'nankai', 'hexi', 'binhai')
+          ) then 'Tianjin'
+        when cleaned.country_code = 'CN'
+          and (
+            lower(coalesce(cleaned.raw_region, '')) = 'chongqing'
+            or lower(coalesce(cleaned.raw_city, '')) in ('chongqing', 'yuzhong', 'jiangbei', 'yubei', 'shapingba')
+          ) then 'Chongqing'
+        when cleaned.country_code = 'CN'
+          and (
+            lower(coalesce(cleaned.raw_city, '')) in ('shenzhen', 'shenzhen shi')
+            or lower(coalesce(cleaned.raw_region, '')) in ('shenzhen', 'shenzhen shi')
+          ) then 'Shenzhen'
+        when cleaned.country_code = 'CN'
+          and (
+            lower(coalesce(cleaned.raw_city, '')) in ('guangzhou', 'guangzhou shi')
+            or lower(coalesce(cleaned.raw_region, '')) in ('guangzhou', 'guangzhou shi')
+          ) then 'Guangzhou'
+        when cleaned.country_code = 'CN'
+          and lower(coalesce(cleaned.raw_city, '')) like '% shi'
+          then initcap(trim(regexp_replace(cleaned.raw_city, '\s+shi$', '', 'i')))
+        else initcap(coalesce(cleaned.raw_city, cleaned.raw_region))
+      end as city,
+      cleaned.latitude,
+      cleaned.longitude,
+      cleaned.visits,
+      cleaned.last_seen_at
+    from cleaned
   )
   select
     normalized.country_code,
-    normalized.country_name,
+    max(normalized.country_name) as country_name,
     normalized.region,
     normalized.city,
     avg(normalized.latitude) as latitude,
@@ -247,20 +313,28 @@ as $$
   from normalized
   group by
     normalized.country_code,
-    normalized.country_name,
     normalized.region,
     normalized.city
-  order by visitors desc, visits desc, last_seen_at desc
-  limit greatest(1, least(coalesce(p_limit, 250), 500));
+  order by
+    visitors desc,
+    visits desc,
+    last_seen_at desc,
+    normalized.country_code asc,
+    normalized.city asc nulls last,
+    normalized.region asc nulls last
+  limit greatest(1, least(coalesce(p_limit, 1000), 1000))
+  offset greatest(0, coalesce(p_offset, 0));
 $$;
 
-grant execute on function public.get_visitor_locations(integer) to anon, authenticated;
+grant execute on function public.get_visitor_locations(integer, integer) to anon, authenticated;
 
 drop function if exists public.get_page_visitor_locations(text, integer);
+drop function if exists public.get_page_visitor_locations(text, integer, integer);
 
 create function public.get_page_visitor_locations(
   p_path text,
-  p_limit integer default 250
+  p_limit integer default 1000,
+  p_offset integer default 0
 )
 returns table(
   country_code text,
@@ -278,7 +352,7 @@ set search_path = public
 as $$
   select
     upper(coalesce(location.country_code, '')) as country_code,
-    location.country_name,
+    max(location.country_name) as country_name,
     location.region,
     location.city,
     avg(location.latitude) as latitude,
@@ -293,11 +367,16 @@ as $$
     and location.longitude is not null
   group by
     upper(coalesce(location.country_code, '')),
-    location.country_name,
     location.region,
     location.city
-  order by visitors desc, last_seen_at desc
-  limit greatest(1, least(coalesce(p_limit, 250), 500));
+  order by
+    visitors desc,
+    last_seen_at desc,
+    upper(coalesce(location.country_code, '')) asc,
+    location.city asc nulls last,
+    location.region asc nulls last
+  limit greatest(1, least(coalesce(p_limit, 1000), 1000))
+  offset greatest(0, coalesce(p_offset, 0));
 $$;
 
-grant execute on function public.get_page_visitor_locations(text, integer) to anon, authenticated;
+grant execute on function public.get_page_visitor_locations(text, integer, integer) to anon, authenticated;

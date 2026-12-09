@@ -9,6 +9,9 @@ const headers = {
   Authorization: `Bearer ${SUPABASE_ANON_KEY}`
 };
 
+const PAGE_SIZE = 1000;
+const MAX_PAGES = 20;
+
 export const locations = ref([]);
 export const summary = ref('Visitor map is loading.');
 export const isDetailsOpen = ref(false);
@@ -23,14 +26,28 @@ const toTitleCase = (value) => String(value ?? '')
   .replace(/\s+/g, ' ')
   .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
+const COUNTRY_NAME_MAP = {
+  CN: 'China',
+  SG: 'Singapore',
+  US: 'United States',
+  JP: 'Japan',
+  KR: 'South Korea',
+  GB: 'United Kingdom',
+  HK: 'Hong Kong',
+  TW: 'Taiwan',
+  MO: 'Macao',
+  RU: 'Russia',
+  VN: 'Vietnam',
+  NL: 'Netherlands',
+  CZ: 'Czechia'
+};
+
+const KR_METRO_CITIES = new Set(['seoul', 'incheon', 'busan', 'daegu', 'daejeon', 'gwangju', 'ulsan']);
+
 const normalizeCountryName = (countryCode, countryName) => {
   const code = String(countryCode ?? '').trim().toUpperCase();
   const country = String(countryName ?? '').trim();
-  if (code === 'CN') return 'China';
-  if (code === 'SG') return 'Singapore';
-  if (code === 'US') return 'United States';
-  if (code === 'JP') return 'Japan';
-  return country || '';
+  return COUNTRY_NAME_MAP[code] || country || '';
 };
 
 const normalizeChineseCity = (region, city) => {
@@ -68,16 +85,37 @@ const normalizeChineseCity = (region, city) => {
     if (aliases.some((alias) => combined.includes(alias))) return name;
   }
 
-  return toTitleCase(String(city || region || '').replace(/\s+shi$/i, ''));
+  return toTitleCase(String(city || region || '').replace(/\s+(shi|sheng|province)$/i, ''));
 };
 
 const normalizeLocation = (item) => {
   const countryCode = String(item.country_code ?? '').trim().toUpperCase();
   const countryName = normalizeCountryName(countryCode, item.country_name);
-  const city = countryCode === 'CN'
-    ? normalizeChineseCity(item.region, item.city)
-    : toTitleCase(String(item.city || item.region || '').replace(/\s+shi$/i, ''));
-  const region = countryCode === 'CN' ? city : toTitleCase(item.region || city);
+  const rawRegion = String(item.region ?? '').trim();
+  const rawCity = String(item.city ?? '').trim();
+
+  let city;
+  let region;
+
+  if (countryCode === 'SG' || countryCode === 'HK' || countryCode === 'MO') {
+    city = countryName;
+    region = countryName;
+  } else if (countryCode === 'CN') {
+    city = normalizeChineseCity(rawRegion, rawCity);
+    region = city || toTitleCase(rawRegion.replace(/\s+(sheng|province|shi|municipality|autonomous region)$/i, ''));
+  } else if (countryCode === 'TW' && rawCity.toLowerCase() === 'taipei') {
+    city = 'Taipei';
+    region = 'Taipei';
+  } else if (countryCode === 'KR') {
+    const candidate = (rawCity || rawRegion).toLowerCase();
+    city = toTitleCase(rawCity || rawRegion);
+    region = KR_METRO_CITIES.has(candidate)
+      ? toTitleCase(candidate)
+      : toTitleCase(rawRegion.replace(/(-do|\s+(province|special self-governing province|metropolitan city))$/i, '') || city);
+  } else {
+    city = toTitleCase(String(rawCity || rawRegion || '').replace(/\s+shi$/i, ''));
+    region = toTitleCase(rawRegion || city);
+  }
 
   return {
     ...item,
@@ -106,32 +144,127 @@ const rpc = async (name, body) => {
   return text ? JSON.parse(text) : null;
 };
 
-const refreshSummary = () => {
-  const totalVisitors = locations.value.reduce((sum, item) => sum + Number(item.visitors || 0), 0);
-  summary.value = locations.value.length
-    ? `${formatNumber(totalVisitors)} visitors · ${formatNumber(locations.value.length)} cities`
-    : 'Collecting city-level visitor signals.';
+const fetchAllVisitorLocations = async () => {
+  const rows = [];
+
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const offset = page * PAGE_SIZE;
+    let batch;
+
+    try {
+      batch = await rpc('get_visitor_locations', { p_limit: PAGE_SIZE, p_offset: offset });
+    } catch (error) {
+      if (page === 0) {
+        const legacy = await rpc('get_visitor_locations', { p_limit: 500 });
+        return Array.isArray(legacy) ? legacy : [];
+      }
+      throw error;
+    }
+
+    if (!Array.isArray(batch) || batch.length === 0) break;
+    rows.push(...batch);
+    if (batch.length < PAGE_SIZE) break;
+  }
+
+  return rows;
 };
 
 export const normalizedLocations = computed(() => {
   const valid = locations.value
     .filter((item) => Number.isFinite(Number(item.latitude)) && Number.isFinite(Number(item.longitude)));
 
-  return valid.map((rawItem, index) => {
+  const merged = new Map();
+
+  for (const rawItem of valid) {
     const item = normalizeLocation(rawItem);
-    const place = [item.city, item.country_name].filter(Boolean).join(', ') || 'Unknown location';
-    return {
-      ...item,
-      key: `${item.country_code ?? 'xx'}-${item.city ?? index}`,
-      label: [item.city, item.region, item.country_name].filter(Boolean).join(', ') || 'Unknown location',
-      place,
-      visitors: Number(item.visitors || 0),
-      lat: Number(item.latitude),
-      lng: Number(item.longitude),
-      radius: 3.2
-    };
-  });
+    const visitors = Number(item.visitors || 0);
+    const visits = Number(item.visits || 0);
+    const lat = Number(item.latitude);
+    const lng = Number(item.longitude);
+    const weight = Math.max(visitors, 1);
+
+    const mergeKey = item.country_code === 'CN' || item.country_code === 'SG' || item.country_code === 'HK' || item.country_code === 'MO' || !item.city
+      ? `${item.country_code || 'xx'}||${item.city.toLowerCase()}`
+      : `${item.country_code || 'xx'}|${item.region.toLowerCase()}|${item.city.toLowerCase()}`;
+
+    const existing = merged.get(mergeKey);
+    if (!existing) {
+      merged.set(mergeKey, {
+        ...item,
+        visitors,
+        visits,
+        weightedLat: lat * weight,
+        weightedLng: lng * weight,
+        weight
+      });
+    } else {
+      existing.visitors += visitors;
+      existing.visits += visits;
+      existing.weightedLat += lat * weight;
+      existing.weightedLng += lng * weight;
+      existing.weight += weight;
+      if (!existing.country_name && item.country_name) existing.country_name = item.country_name;
+      if (!existing.region && item.region) existing.region = item.region;
+      if (item.last_seen_at && (!existing.last_seen_at || item.last_seen_at > existing.last_seen_at)) {
+        existing.last_seen_at = item.last_seen_at;
+      }
+    }
+  }
+
+  const cityNameCounts = new Map();
+  for (const item of merged.values()) {
+    if (!item.city) continue;
+    const key = `${item.country_code || 'xx'}|${item.city.toLowerCase()}`;
+    cityNameCounts.set(key, (cityNameCounts.get(key) || 0) + 1);
+  }
+
+  return Array.from(merged.values())
+    .sort((a, b) => (
+      (b.visitors - a.visitors)
+      || (b.visits - a.visits)
+      || String(b.last_seen_at || '').localeCompare(String(a.last_seen_at || ''))
+    ))
+    .map((item, index) => {
+      const duplicateCityInCountry = item.city
+        && (cityNameCounts.get(`${item.country_code || 'xx'}|${item.city.toLowerCase()}`) || 0) > 1
+        && item.region
+        && item.region.toLowerCase() !== item.city.toLowerCase();
+
+      const placeParts = duplicateCityInCountry
+        ? [item.city, item.region, item.country_name]
+        : item.city && item.country_name && item.city.toLowerCase() === item.country_name.toLowerCase()
+          ? [item.city]
+          : [item.city, item.country_name];
+      const place = placeParts.filter(Boolean).join(', ') || 'Unknown location';
+      const keySlug = [item.country_code || 'xx', item.region || 'none', item.city || index]
+        .join('-')
+        .toLowerCase();
+
+      return {
+        country_code: item.country_code,
+        country_name: item.country_name,
+        region: item.region,
+        city: item.city,
+        last_seen_at: item.last_seen_at,
+        visits: item.visits,
+        key: keySlug,
+        label: [item.city, item.region, item.country_name].filter(Boolean).join(', ') || 'Unknown location',
+        place,
+        visitors: item.visitors,
+        lat: item.weightedLat / item.weight,
+        lng: item.weightedLng / item.weight,
+        radius: 3.2
+      };
+    });
 });
+
+const refreshSummary = () => {
+  const items = normalizedLocations.value;
+  const totalVisitors = items.reduce((sum, item) => sum + Number(item.visitors || 0), 0);
+  summary.value = items.length
+    ? `${formatNumber(totalVisitors)} visitors · ${formatNumber(items.length)} cities`
+    : 'Collecting city-level visitor signals.';
+};
 
 export const setActiveLocation = (key) => {
   activeLocationKey.value = key ?? '';
@@ -148,7 +281,7 @@ export const ensureVisitorMapLoaded = async () => {
     }
 
     try {
-      const data = await rpc('get_visitor_locations', { p_limit: 500 });
+      const data = await fetchAllVisitorLocations();
       locations.value = Array.isArray(data) ? data : [];
       refreshSummary();
     } catch (error) {

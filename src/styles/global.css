@@ -3561,7 +3561,6 @@ body.cvpr-explorer-body.cvpr-nav-hidden .site-header {
   fill: #6f9f86;
   stroke: rgba(250, 249, 241, 0.92);
   stroke-width: 1.25;
-  filter: drop-shadow(0 5px 8px rgba(111, 159, 134, 0.18));
   cursor: pointer;
   transition: filter 180ms ease, stroke-width 180ms ease;
 }
@@ -3575,7 +3574,9 @@ body.cvpr-explorer-body.cvpr-nav-hidden .site-header {
 .visitor-vue-map-pulse {
   fill: url(#visitorVueGlow);
   opacity: 0.28;
+  transform-box: fill-box;
   transform-origin: center;
+  pointer-events: none;
   animation: visitor-pulse 2200ms ease-in-out infinite;
 }
 
