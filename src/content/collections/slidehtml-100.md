@@ -54,16 +54,6 @@ Presentation generation is rapidly shifting from brittle binary `.pptx` XML towa
 
 > Crisp five-slide paper presentation pairing CMU/MIT cover typography, annotated velocity-field equations, and 1-NFE qualitative generation grids.
 
-### [Self in Space · Paper Presentation](https://huggingface.co/datasets/choucsan/SlideHTML-100/tree/main/templates/academic__sis-motion)
-
-<div class="slide-strip">
-  <img src="/assets/collections/slidehtml-100/examples/sis-motion-1.jpg" alt="Self in Space — slide 1" loading="lazy" />
-  <img src="/assets/collections/slidehtml-100/examples/sis-motion-3.jpg" alt="Self in Space — slide 3" loading="lazy" />
-  <img src="/assets/collections/slidehtml-100/examples/sis-motion-13.jpg" alt="Self in Space — slide 13" loading="lazy" />
-</div>
-
-> 21-slide UAV embodied intelligence deck featuring SIS-Bench task taxonomies, radar benchmarks, and the optical-flow SIS-Motion architecture diagram.
-
 ### [InternVideo3 · Paper Presentation](https://huggingface.co/datasets/choucsan/SlideHTML-100/tree/main/templates/academic__internvideo3)
 
 <div class="slide-strip">
@@ -93,16 +83,6 @@ Presentation generation is rapidly shifting from brittle binary `.pptx` XML towa
 </div>
 
 > 54-slide university lecture deck with OneThree blue chapter accents, editable vector token-composition bars, and step-by-step KV-caching diagrams.
-
-### [Chinese Ink · 水墨中国风](https://huggingface.co/datasets/choucsan/SlideHTML-100/tree/main/templates/presentation__chinese-ink)
-
-<div class="slide-strip">
-  <img src="/assets/collections/slidehtml-100/examples/chinese-ink-1.jpg" alt="Chinese Ink — slide 1" loading="lazy" />
-  <img src="/assets/collections/slidehtml-100/examples/chinese-ink-5.jpg" alt="Chinese Ink — slide 5" loading="lazy" />
-  <img src="/assets/collections/slidehtml-100/examples/chinese-ink-15.jpg" alt="Chinese Ink — slide 15" loading="lazy" />
-</div>
-
-> 20-slide ink-black and warm rice-paper stage deck with vertical Chinese calligraphy, vermillion seal stamps, and golden enso circle motifs.
 
 ## Dataset Overview
 
