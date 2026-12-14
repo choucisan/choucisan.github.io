@@ -39,6 +39,7 @@ const collectionItems = defineCollection({
     image: z.string(),
     githubUrl: z.string().url().optional(),
     huggingfaceUrl: z.string().url().optional(),
+    modelscopeUrl: z.string().url().optional(),
     bilibiliUrl: z.string().url().optional(),
     exampleUrl: z.string().url().optional(),
     draft: z.boolean().default(false)
@@ -60,6 +61,7 @@ const workshopItems = defineCollection({
     image: z.string(),
     githubUrl: z.string().url().optional(),
     huggingfaceUrl: z.string().url().optional(),
+    modelscopeUrl: z.string().url().optional(),
     bilibiliUrl: z.string().url().optional(),
     draft: z.boolean().default(false)
   })
