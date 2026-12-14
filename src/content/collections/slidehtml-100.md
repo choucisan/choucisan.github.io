@@ -22,6 +22,88 @@ Presentation generation is rapidly shifting from brittle binary `.pptx` XML towa
 
 **SlideHTML-100** addresses this gap by organizing **100 curated slide templates** across **6 distinct visual categories** into independent, offline-openable folders (`templates/<template_id>/`). Every template bundles its own stylesheets, scripts, local assets, open-source metric-compatible typography (SIL-OFL Carlito where needed), standardized `template.json` metadata, and page-by-page rendered PNG screenshots (`slides/slide_01.png`, ...).
 
+## Featured Examples
+
+### [Kaiming He · NeurIPS 2024](https://huggingface.co/datasets/choucsan/SlideHTML-100/tree/main/templates/academic__kaiming-neurips)
+
+<div class="slide-strip">
+  <img src="/assets/collections/slidehtml-100/examples/kaiming-neurips-1.jpg" alt="Kaiming He NeurIPS 2024 — slide 1" loading="lazy" />
+  <img src="/assets/collections/slidehtml-100/examples/kaiming-neurips-5.jpg" alt="Kaiming He NeurIPS 2024 — slide 5" loading="lazy" />
+  <img src="/assets/collections/slidehtml-100/examples/kaiming-neurips-7.jpg" alt="Kaiming He NeurIPS 2024 — slide 7" loading="lazy" />
+</div>
+
+> Faithful HTML reproduction of Kaiming He's NeurIPS 2024 workshop talk — clean academic typography, 3D ResNet loss-landscape visuals, and custom research timeline diagrams.
+
+### [Kaiming He · CVPR 2025](https://huggingface.co/datasets/choucsan/SlideHTML-100/tree/main/templates/academic__kaiming-cvpr)
+
+<div class="slide-strip">
+  <img src="/assets/collections/slidehtml-100/examples/kaiming-cvpr-1.jpg" alt="Kaiming He CVPR 2025 — slide 1" loading="lazy" />
+  <img src="/assets/collections/slidehtml-100/examples/kaiming-cvpr-4.jpg" alt="Kaiming He CVPR 2025 — slide 4" loading="lazy" />
+  <img src="/assets/collections/slidehtml-100/examples/kaiming-cvpr-5.jpg" alt="Kaiming He CVPR 2025 — slide 5" loading="lazy" />
+</div>
+
+> Minimalist MIT/CVPR 2025 presentation featuring end-to-end recognition-vs-generation pipelines and an inline vector isometric embedding cube.
+
+### [Mean Flows · One-step Generative Modeling](https://huggingface.co/datasets/choucsan/SlideHTML-100/tree/main/templates/academic__kaiming-flow)
+
+<div class="slide-strip">
+  <img src="/assets/collections/slidehtml-100/examples/kaiming-flow-1.jpg" alt="Mean Flows — slide 1" loading="lazy" />
+  <img src="/assets/collections/slidehtml-100/examples/kaiming-flow-2.jpg" alt="Mean Flows — slide 2" loading="lazy" />
+  <img src="/assets/collections/slidehtml-100/examples/kaiming-flow-3.jpg" alt="Mean Flows — slide 3" loading="lazy" />
+</div>
+
+> Crisp five-slide paper presentation pairing CMU/MIT cover typography, annotated velocity-field equations, and 1-NFE qualitative generation grids.
+
+### [Self in Space · Paper Presentation](https://huggingface.co/datasets/choucsan/SlideHTML-100/tree/main/templates/academic__sis-motion)
+
+<div class="slide-strip">
+  <img src="/assets/collections/slidehtml-100/examples/sis-motion-1.jpg" alt="Self in Space — slide 1" loading="lazy" />
+  <img src="/assets/collections/slidehtml-100/examples/sis-motion-3.jpg" alt="Self in Space — slide 3" loading="lazy" />
+  <img src="/assets/collections/slidehtml-100/examples/sis-motion-13.jpg" alt="Self in Space — slide 13" loading="lazy" />
+</div>
+
+> 21-slide UAV embodied intelligence deck featuring SIS-Bench task taxonomies, radar benchmarks, and the optical-flow SIS-Motion architecture diagram.
+
+### [InternVideo3 · Paper Presentation](https://huggingface.co/datasets/choucsan/SlideHTML-100/tree/main/templates/academic__internvideo3)
+
+<div class="slide-strip">
+  <img src="/assets/collections/slidehtml-100/examples/internvideo3-1.jpg" alt="InternVideo3 — slide 1" loading="lazy" />
+  <img src="/assets/collections/slidehtml-100/examples/internvideo3-9.jpg" alt="InternVideo3 — slide 9" loading="lazy" />
+  <img src="/assets/collections/slidehtml-100/examples/internvideo3-21.jpg" alt="InternVideo3 — slide 21" loading="lazy" />
+</div>
+
+> 25-slide multimodal video-agent talk illustrating KV-cache next-token prediction mechanics, M²LA attention conversion, and long-context throughput benchmarks.
+
+### [WebGym · Paper Presentation](https://huggingface.co/datasets/choucsan/SlideHTML-100/tree/main/templates/academic__webgym)
+
+<div class="slide-strip">
+  <img src="/assets/collections/slidehtml-100/examples/webgym-1.jpg" alt="WebGym — slide 1" loading="lazy" />
+  <img src="/assets/collections/slidehtml-100/examples/webgym-10.jpg" alt="WebGym — slide 10" loading="lazy" />
+  <img src="/assets/collections/slidehtml-100/examples/webgym-20.jpg" alt="WebGym — slide 20" loading="lazy" />
+</div>
+
+> 24-slide visual web-agent presentation pairing benchmark coverage sunburst charts, online RL training curves, and clean ablation tables.
+
+### [OneThree · Long-Context Agents Lecture](https://huggingface.co/datasets/choucsan/SlideHTML-100/tree/main/templates/academic__onethree-lecture)
+
+<div class="slide-strip">
+  <img src="/assets/collections/slidehtml-100/examples/onethree-lecture-1.jpg" alt="OneThree Lecture — slide 1" loading="lazy" />
+  <img src="/assets/collections/slidehtml-100/examples/onethree-lecture-4.jpg" alt="OneThree Lecture — slide 4" loading="lazy" />
+  <img src="/assets/collections/slidehtml-100/examples/onethree-lecture-38.jpg" alt="OneThree Lecture — slide 38" loading="lazy" />
+</div>
+
+> 54-slide university lecture deck with OneThree blue chapter accents, editable vector token-composition bars, and step-by-step KV-caching diagrams.
+
+### [Chinese Ink · 水墨中国风](https://huggingface.co/datasets/choucsan/SlideHTML-100/tree/main/templates/presentation__chinese-ink)
+
+<div class="slide-strip">
+  <img src="/assets/collections/slidehtml-100/examples/chinese-ink-1.jpg" alt="Chinese Ink — slide 1" loading="lazy" />
+  <img src="/assets/collections/slidehtml-100/examples/chinese-ink-5.jpg" alt="Chinese Ink — slide 5" loading="lazy" />
+  <img src="/assets/collections/slidehtml-100/examples/chinese-ink-15.jpg" alt="Chinese Ink — slide 15" loading="lazy" />
+</div>
+
+> 20-slide ink-black and warm rice-paper stage deck with vertical Chinese calligraphy, vermillion seal stamps, and golden enso circle motifs.
+
 ## Dataset Overview
 
 | Category | Style Family | Templates | Rendered Slides | Representative Coverage |

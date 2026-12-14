@@ -1261,6 +1261,26 @@ body.cvpr-explorer-body.cvpr-nav-hidden .site-header {
   box-shadow: 0 24px 70px rgba(30, 31, 30, 0.1);
 }
 
+.prose .slide-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 18px;
+}
+
+.prose .slide-strip img {
+  width: 100%;
+  margin: 0;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(30, 31, 30, 0.08);
+}
+
+@media (max-width: 640px) {
+  .prose .slide-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
 .prose blockquote {
   margin: 42px 0;
   padding: 28px 34px;
