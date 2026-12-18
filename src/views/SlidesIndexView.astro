@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_LOCALE, type Locale } from '../i18n/config';
+import { getUiCopy } from '../i18n/ui';
+
+const { locale = DEFAULT_LOCALE } = Astro.props as { locale?: Locale };
+const copy = getUiCopy(locale);
+const slideDecks = copy.slides.decks;
+---
+<BaseLayout
+  locale={locale}
+  title={copy.slides.title}
+  description={copy.slides.description}
+  image="/assets/slides/webgym-cover.jpg"
+  headerMode="glass"
+  bodyClass="archive-body slides-body"
+>
+  <main class="slides-page collection-archive">
+    <section class="slides-hero collection-hero">
+      <img class="collection-cloud collection-cloud-left" src="/assets/hero/cloud-large.png" alt="" aria-hidden="true" />
+      <img class="collection-cloud collection-cloud-right" src="/assets/hero/cloud-large.png" alt="" aria-hidden="true" />
+      <div class="container collection-hero-inner">
+        <h1 class="collection-title">{copy.slides.heroTitle}</h1>
+        <p class="collection-lede">{copy.slides.heroLede}</p>
+        <div class="collection-birds" aria-hidden="true">
+          <img src="/assets/hero/goose-left.png" alt="" />
+          <img src="/assets/hero/goose-main.png" alt="" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section slides-library collection-results" aria-labelledby="slides-library-title">
+      <div class="container">
+        <div class="slides-library-head">
+          <h2 id="slides-library-title">{copy.slides.libraryTitle}</h2>
+          <p><span data-slides-count>{slideDecks.length}</span> {copy.slides.decksMeta}</p>
+        </div>
+
+        <div class="slides-search-panel">
+          <label class="slides-search" for="slides-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10.8 18.1a7.3 7.3 0 1 1 0-14.6 7.3 7.3 0 0 1 0 14.6Zm5.2-2.1 4.5 4.5" />
+            </svg>
+            <input id="slides-search" type="search" placeholder={copy.slides.searchPlaceholder(slideDecks.length)} autocomplete="off" data-slides-search />
+          </label>
+        </div>
+
+        <div class="slides-list">
+          {slideDecks.map((deck) => (
+            <article
+              class={`slides-card slides-card-${deck.tone}`}
+              data-slides-card
+              data-search={[deck.title, deck.kind, deck.description, deck.date, ...deck.topics].join(' ').toLowerCase()}
+            >
+              <a class="slides-cover" href={deck.file} target="_blank" rel="noreferrer" aria-label={deck.title}>
+                <img src={deck.cover} alt={deck.title} loading="lazy" />
+                <span>{copy.slides.slidesUnit(deck.pages)}</span>
+              </a>
+
+              <div class="slides-card-content">
+                <div class="slides-card-meta">
+                  <span>{deck.number}</span>
+                  <span>{deck.kind}</span>
+                  <time>{deck.date}</time>
+                </div>
+                <h2>{deck.title}</h2>
+                <p>{deck.description}</p>
+
+                <div class="slides-card-footer">
+                  <ul class="slides-topics" aria-label={copy.slides.topicsAria}>
+                    {deck.topics.map((topic) => <li>{topic}</li>)}
+                  </ul>
+                  <div class="slides-actions">
+                    <a class="slides-download" href={deck.file} download={deck.filename}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14" />
+                      </svg>
+                      <span>{copy.slides.downloadPdf}</span>
+                      <small>{deck.size}</small>
+                    </a>
+                    {deck.paper && (
+                      <a class="slides-paper" href={deck.paper} target="_blank" rel="noreferrer">{copy.slides.readPaper}</a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p class="empty-results slides-empty-results" data-slides-empty hidden>{copy.slides.empty}</p>
+      </div>
+    </section>
+  </main>
+  <script>
+    const slidesSearch = document.querySelector('[data-slides-search]');
+    const slideCards = Array.from(document.querySelectorAll('[data-slides-card]'));
+    const slidesEmpty = document.querySelector('[data-slides-empty]');
+    const slidesCount = document.querySelector('[data-slides-count]');
+
+    const filterSlides = () => {
+      const query = slidesSearch?.value.trim().toLowerCase() ?? '';
+      let visibleCount = 0;
+
+      slideCards.forEach((card) => {
+        const isVisible = !query || (card.dataset.search ?? '').includes(query);
+        card.toggleAttribute('hidden', !isVisible);
+        if (isVisible) visibleCount += 1;
+      });
+
+      if (slidesEmpty) slidesEmpty.hidden = visibleCount !== 0;
+      if (slidesCount) slidesCount.textContent = String(visibleCount);
+    };
+
+    slidesSearch?.addEventListener('input', filterSlides);
+  </script>
+</BaseLayout>

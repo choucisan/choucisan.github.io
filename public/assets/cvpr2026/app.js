@@ -48,7 +48,7 @@ const labels = {
 };
 
 let papers = [];
-let currentLang = 'en';
+let currentLang = document.documentElement.dataset.locale === 'zh' || document.documentElement.lang.toLowerCase().startsWith('zh') ? 'zh' : 'en';
 let activePrimary = 'all';
 let query = '';
 

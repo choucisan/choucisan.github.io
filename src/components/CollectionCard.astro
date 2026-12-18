@@ -1,8 +1,14 @@
 ---
-const { item } = Astro.props;
+import { DEFAULT_LOCALE, localizePath, type Locale } from '../i18n/config';
+
+const { item, basePath = '/collections', locale = DEFAULT_LOCALE } = Astro.props as {
+  item: any;
+  basePath?: string;
+  locale?: Locale;
+};
+const slug = item.slug ?? item.id;
 const tag = item.data.tags?.[0] ?? item.data.platform;
-const basePath = Astro.props.basePath ?? '/collections';
-const href = `${basePath.replace(/\/$/, '')}/${item.id}/`;
+const href = localizePath(`${basePath.replace(/\/$/, '')}/${slug}/`, locale);
 const searchText = [
   item.data.title,
   item.data.description,

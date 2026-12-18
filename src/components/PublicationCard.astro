@@ -1,7 +1,8 @@
 ---
 const { item } = Astro.props;
+const slug = item.slug ?? item.id;
 const tag = item.data.tags?.[0] ?? item.data.venue;
-const href = `/publications/${item.id}/`;
+const href = `/publications/${slug}/`;
 const searchText = [
   item.data.title,
   item.data.description,

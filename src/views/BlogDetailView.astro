@@ -1,0 +1,51 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_LOCALE, formatLocalizedDate, localizePath, type Locale } from '../i18n/config';
+import { getUiCopy } from '../i18n/ui';
+import type { LocalizedEntry } from '../i18n/content';
+
+const { item, locale = DEFAULT_LOCALE } = Astro.props as {
+  item: LocalizedEntry<'blogs'>;
+  locale?: Locale;
+};
+const copy = getUiCopy(locale);
+const { Content } = await render(item.entry);
+const date = formatLocalizedDate(item.data.pubDate, locale);
+const canonicalPath = `/blogs/${item.slug}/`;
+---
+<BaseLayout
+  locale={locale}
+  title={`${item.data.title} | ${copy.nav.blogs}`}
+  description={item.data.description}
+  image={item.data.image}
+  headerMode="glass"
+>
+  <main class="collection-detail">
+    <section class="detail-hero">
+      <div class="container detail-hero-stack">
+        <a class="detail-back" href={localizePath('/blogs/', locale)}>{copy.detail.backToBlogs}</a>
+        <p class="detail-kicker-pill">{item.data.category}</p>
+        <h1>{item.data.title}</h1>
+        <p class="detail-description">{item.data.description}</p>
+        <div class="detail-meta">
+          <span>{date}</span>
+          {item.data.tags.map((tag) => <span>{tag}</span>)}
+          <span
+            class="detail-view-counter"
+            data-page-views
+            data-page-views-label={copy.detail.viewsLabel}
+            data-page-views-path={canonicalPath}
+            hidden
+          >{copy.detail.viewsLabel} —</span>
+        </div>
+        <div class="detail-cover detail-cover-wide">
+          <img src={item.data.image} alt="" />
+        </div>
+      </div>
+    </section>
+    <article class="prose detail-page">
+      <Content />
+    </article>
+  </main>
+</BaseLayout>

@@ -105,11 +105,22 @@ const hasMetaDescription = /<meta\s+[^>]*name=["']description["']/i.test(headCon
     </style>
   </head>
   <body>
-    <a class="paper-site-back" href="/publications/" aria-label="Back to publications" title="Back to publications">
+    <a class="paper-site-back" href="/publications/" aria-label="Back to publications" title="Back to publications" data-paper-site-back>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
     </a>
+    <script is:inline>
+      try {
+        const lang = window.localStorage.getItem('onethree_lang');
+        if (lang && ['zh', 'ja', 'ko', 'de', 'fr'].includes(lang)) {
+          const backLink = document.querySelector('[data-paper-site-back]');
+          if (backLink) backLink.setAttribute('href', `/${lang}/publications/`);
+        }
+      } catch {
+        // Storage is optional.
+      }
+    </script>
     <Fragment set:html={renderedBody} />
     <script src="/assets/scripts/supabase-counter.js" defer></script>
   </body>

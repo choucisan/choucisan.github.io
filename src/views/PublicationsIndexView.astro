@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PublicationCard from '../components/PublicationCard.astro';
+import { DEFAULT_LOCALE, type Locale } from '../i18n/config';
+import { getUiCopy } from '../i18n/ui';
+import { getLocalizedCollection } from '../i18n/content';
+
+const { locale = DEFAULT_LOCALE } = Astro.props as { locale?: Locale };
+const copy = getUiCopy(locale);
+const archive = copy.archives.publications;
+
+const publications = await getLocalizedCollection('publications', locale);
+const filterLabels = Array.from(
+  new Set(publications.flatMap((item) => [item.data.venue, ...item.data.tags]))
+).filter(Boolean);
+---
+<BaseLayout
+  locale={locale}
+  title={archive.title}
+  description={archive.description}
+  headerMode="glass"
+  bodyClass="archive-body"
+>
+  <main class="publication-archive">
+    <section class="publication-hero">
+      <img class="publication-cloud publication-cloud-left" src="/assets/hero/cloud-large.png" alt="" aria-hidden="true" />
+      <img class="publication-cloud publication-cloud-right" src="/assets/hero/cloud-large.png" alt="" aria-hidden="true" />
+      <div class="container publication-hero-inner">
+        <h1 class="publication-title">{archive.heroTitle}</h1>
+        <p class="publication-lede">{archive.heroLede}</p>
+        <div class="publication-birds" aria-hidden="true">
+          <img src="/assets/hero/goose-left.png" alt="" />
+          <img src="/assets/hero/goose-main.png" alt="" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section publication-results">
+      <div class="container">
+        <div class="publication-search-panel">
+          <label class="publication-search" for="publication-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10.8 18.1a7.3 7.3 0 1 1 0-14.6 7.3 7.3 0 0 1 0 14.6Zm5.2-2.1 4.5 4.5" />
+            </svg>
+            <input id="publication-search" type="search" placeholder={archive.searchPlaceholder(publications.length)} autocomplete="off" data-publication-search />
+          </label>
+          <div class="filter-pills" aria-label={archive.filterAria}>
+            <button class="filter-pill is-active" type="button" data-filter="all">{copy.archives.all}</button>
+            {filterLabels.map((label) => (
+              <button class="filter-pill" type="button" data-filter={label.toLowerCase()}>{label}</button>
+            ))}
+          </div>
+        </div>
+
+        <div class="card-grid publication-grid" data-publication-grid>
+          {publications.map((item) => <PublicationCard item={item} />)}
+        </div>
+        <p class="empty-results" data-publication-empty-results hidden>{archive.empty}</p>
+      </div>
+    </section>
+  </main>
+  <script>
+    const publicationSearchInput = document.querySelector('[data-publication-search]');
+    const publicationFilterButtons = Array.from(document.querySelectorAll('[data-filter]'));
+    const publicationCards = Array.from(document.querySelectorAll('[data-publication-card]'));
+    const publicationEmpty = document.querySelector('[data-publication-empty-results]');
+    let activePublicationFilter = 'all';
+
+    const applyPublicationFilters = () => {
+      const query = publicationSearchInput?.value.trim().toLowerCase() ?? '';
+      let visibleCount = 0;
+
+      publicationCards.forEach((card) => {
+        const text = card.dataset.search ?? '';
+        const filters = card.dataset.filters ?? '';
+        const matchesQuery = !query || text.includes(query);
+        const matchesFilter = activePublicationFilter === 'all' || filters.includes(activePublicationFilter);
+        const isVisible = matchesQuery && matchesFilter;
+
+        card.toggleAttribute('hidden', !isVisible);
+        if (isVisible) visibleCount += 1;
+      });
+
+      if (publicationEmpty) publicationEmpty.hidden = visibleCount !== 0;
+    };
+
+    publicationSearchInput?.addEventListener('input', applyPublicationFilters);
+    publicationFilterButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        activePublicationFilter = button.dataset.filter ?? 'all';
+        publicationFilterButtons.forEach((item) => item.classList.toggle('is-active', item === button));
+        applyPublicationFilters();
+      });
+    });
+  </script>
+</BaseLayout>

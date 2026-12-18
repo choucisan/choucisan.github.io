@@ -205,7 +205,9 @@
 
   const updateSiteDisplay = (counter) => {
     siteTargets.forEach((target) => {
-      target.textContent = `Site views ${formatNumber(counter?.pv ?? 0)} · Visitors ${formatNumber(counter?.uv ?? 0)}`;
+      const viewsLabel = target.dataset.siteViewsLabel || 'Site views';
+      const visitorsLabel = target.dataset.siteVisitorsLabel || 'Visitors';
+      target.textContent = `${viewsLabel} ${formatNumber(counter?.pv ?? 0)} · ${visitorsLabel} ${formatNumber(counter?.uv ?? 0)}`;
       target.hidden = false;
     });
   };

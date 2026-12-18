@@ -5,6 +5,8 @@
         :dots="mapDots"
         :points="mapPoints"
         :active-key="activeLocationKey"
+        :locale="locale"
+        :labels="labels"
         map-color="rgba(96, 132, 112, 0.22)"
         map-bg-color="transparent"
         @activate-point="setActiveLocation"
@@ -23,6 +25,17 @@ import {
   normalizedLocations,
   setActiveLocation
 } from './visitorMapStore';
+
+defineProps({
+  locale: {
+    type: String,
+    default: 'en'
+  },
+  labels: {
+    type: Object,
+    default: () => ({})
+  }
+});
 
 const mapPoints = computed(() => normalizedLocations.value);
 const ambientIndex = ref(0);

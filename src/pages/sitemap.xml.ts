@@ -1,4 +1,5 @@
-import { getCollection } from 'astro:content';
+import { LOCALES, LOCALE_META, localizePath } from '../i18n/config';
+import { getLocalizedCollection } from '../i18n/content';
 
 const staticRoutes = ['/', '/about/', '/blogs/', '/collections/', '/publications/', '/slides/', '/workshops/'];
 
@@ -12,31 +13,60 @@ const escapeXml = (value: string) =>
 
 export async function GET({ site }: { site: URL }) {
   const [blogs, collections, publications, workshops] = await Promise.all([
-    getCollection('blogs', (item) => !item.data.draft),
-    getCollection('collections', (item) => !item.data.draft),
-    getCollection('publications', (item) => !item.data.draft),
-    getCollection('workshops', (item) => !item.data.draft)
+    getLocalizedCollection('blogs', 'en'),
+    getLocalizedCollection('collections', 'en'),
+    getLocalizedCollection('publications', 'en'),
+    getLocalizedCollection('workshops', 'en')
   ]);
 
-  const entries = [
+  const localizedBaseEntries: { path: string; lastmod?: Date }[] = [
     ...staticRoutes.map((path) => ({ path })),
-    ...blogs.map((item) => ({ path: `/blogs/${item.id}/`, lastmod: item.data.pubDate })),
-    ...collections.map((item) => ({ path: `/collections/${item.id}/`, lastmod: item.data.pubDate })),
-    ...publications.map((item) => ({ path: `/publications/${item.id}/`, lastmod: item.data.pubDate })),
-    ...workshops.map((item) => ({ path: `/workshops/${item.id}/`, lastmod: item.data.pubDate }))
+    ...blogs.map((item) => ({ path: `/blogs/${item.slug}/`, lastmod: item.data.pubDate })),
+    ...collections.map((item) => ({ path: `/collections/${item.slug}/`, lastmod: item.data.pubDate })),
+    ...workshops.map((item) => ({ path: `/workshops/${item.slug}/`, lastmod: item.data.pubDate }))
   ];
 
-  const urls = entries
-    .map(({ path, lastmod }) => {
-      const loc = escapeXml(new URL(path, site).toString());
-      const lastmodTag = lastmod ? `\n    <lastmod>${lastmod.toISOString().slice(0, 10)}</lastmod>` : '';
-      return `  <url>\n    <loc>${loc}</loc>${lastmodTag}\n  </url>`;
-    })
-    .join('\n');
+  const singleLocaleEntries: { path: string; lastmod?: Date }[] = publications.map((item) => ({
+    path: `/publications/${item.slug}/`,
+    lastmod: item.data.pubDate
+  }));
 
-  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`, {
-    headers: {
-      'Content-Type': 'application/xml; charset=utf-8'
+  const urls: string[] = [];
+
+  for (const { path, lastmod } of localizedBaseEntries) {
+    const alternates = [
+      ...LOCALES.map((locale) => ({
+        hreflang: LOCALE_META[locale].hreflang,
+        href: escapeXml(new URL(localizePath(path, locale), site).toString())
+      })),
+      {
+        hreflang: 'x-default',
+        href: escapeXml(new URL(localizePath(path, 'en'), site).toString())
+      }
+    ];
+    const alternateTags = alternates
+      .map((alt) => `\n    <xhtml:link rel="alternate" hreflang="${alt.hreflang}" href="${alt.href}" />`)
+      .join('');
+    const lastmodTag = lastmod ? `\n    <lastmod>${lastmod.toISOString().slice(0, 10)}</lastmod>` : '';
+
+    for (const locale of LOCALES) {
+      const loc = escapeXml(new URL(localizePath(path, locale), site).toString());
+      urls.push(`  <url>\n    <loc>${loc}</loc>${lastmodTag}${alternateTags}\n  </url>`);
     }
-  });
+  }
+
+  for (const { path, lastmod } of singleLocaleEntries) {
+    const loc = escapeXml(new URL(path, site).toString());
+    const lastmodTag = lastmod ? `\n    <lastmod>${lastmod.toISOString().slice(0, 10)}</lastmod>` : '';
+    urls.push(`  <url>\n    <loc>${loc}</loc>${lastmodTag}\n  </url>`);
+  }
+
+  return new Response(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`,
+    {
+      headers: {
+        'Content-Type': 'application/xml; charset=utf-8'
+      }
+    }
+  );
 }

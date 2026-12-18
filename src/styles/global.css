@@ -148,16 +148,153 @@ body.cvpr-explorer-body.cvpr-nav-hidden .site-header {
   display: flex;
   align-items: center;
   justify-self: center;
-  gap: clamp(50px, 2.6vw, 53px);
-  transform: translateX(14px);
+  gap: clamp(22px, 2.2vw, 44px);
+  transform: translateX(10px);
   color: rgba(250, 249, 241, 0.94);
-  font-size: clamp(16px, 1.02vw, 20px);
+  font-size: clamp(15px, 0.98vw, 19px);
   font-weight: 500;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
   white-space: nowrap;
 }
 
 .nav-links a:hover { color: var(--cream); }
+
+.site-header.is-visible .nav-links a:hover { color: var(--ink); }
+
+.lang-switcher {
+  position: fixed;
+  top: 26px;
+  right: 22px;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+
+body.cvpr-explorer-body.cvpr-nav-hidden .lang-switcher {
+  transform: translateY(-140%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lang-switcher-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  color: rgba(250, 249, 241, 0.9);
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 220ms ease, opacity 220ms ease;
+}
+
+.lang-switcher-button:hover,
+.lang-switcher.is-open .lang-switcher-button {
+  color: var(--cream);
+  background: transparent;
+}
+
+.lang-switcher.is-glass .lang-switcher-button {
+  color: rgba(30, 31, 30, 0.72);
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.lang-switcher.is-glass .lang-switcher-button:hover,
+.lang-switcher.is-glass.is-open .lang-switcher-button {
+  color: var(--ink);
+  background: transparent;
+}
+
+.lang-globe-icon {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+}
+
+.lang-chevron-icon {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+  transition: transform 200ms ease;
+}
+
+.lang-switcher.is-open .lang-chevron-icon {
+  transform: rotate(180deg);
+}
+
+.lang-switcher-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 40;
+  display: grid;
+  gap: 4px;
+  min-width: 168px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  border-radius: 18px;
+  background: rgba(250, 249, 241, 0.92);
+  box-shadow: 0 22px 54px rgba(30, 31, 30, 0.18);
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+}
+
+.lang-switcher-menu[hidden] {
+  display: none;
+}
+
+.lang-switcher-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  color: rgba(30, 31, 30, 0.78);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.lang-switcher-option:hover,
+.lang-switcher-option:focus-visible {
+  background: rgba(49, 95, 86, 0.1);
+  color: var(--ink);
+  outline: none;
+}
+
+.lang-switcher-option.is-active {
+  background: rgba(49, 95, 86, 0.15);
+  color: #21463f;
+  font-weight: 740;
+}
+
+.lang-option-code {
+  color: rgba(30, 31, 30, 0.45);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lang-switcher-option.is-active .lang-option-code {
+  color: #21463f;
+}
 
 .nav-button {
   display: inline-flex;
@@ -2709,7 +2846,7 @@ body.cvpr-explorer-body.cvpr-nav-hidden .site-header {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: minmax(190px, 0.48fr) minmax(0, 1.8fr);
+  grid-template-columns: minmax(210px, 0.56fr) minmax(0, 1.8fr);
   gap: clamp(42px, 6vw, 112px);
   align-items: start;
 }
@@ -2717,11 +2854,13 @@ body.cvpr-explorer-body.cvpr-nav-hidden .site-header {
 .about-label {
   margin: 0;
   font-family: "Faire Octave", Georgia, "Times New Roman", serif;
-  font-size: clamp(34px, 3.5vw, 60px);
+  font-size: clamp(32px, 3.3vw, 56px);
   font-weight: 400;
-  line-height: 0.95;
+  line-height: 1.04;
   letter-spacing: -0.03em;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 .about-copy {
@@ -3273,7 +3412,7 @@ body.cvpr-explorer-body.cvpr-nav-hidden .site-header {
 
 .about-contact-grid {
   display: grid;
-  grid-template-columns: minmax(190px, 0.48fr) minmax(0, 1.8fr);
+  grid-template-columns: minmax(210px, 0.56fr) minmax(0, 1.8fr);
   gap: clamp(42px, 6vw, 112px);
   align-items: start;
 }
@@ -3354,11 +3493,12 @@ body.cvpr-explorer-body.cvpr-nav-hidden .site-header {
 
 .contact-copy {
   display: flex;
+  flex-wrap: wrap;
   min-width: 0;
   flex: 1;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
+  gap: 6px 16px;
 }
 
 .contact-name {
@@ -3446,8 +3586,9 @@ body.cvpr-explorer-body.cvpr-nav-hidden .site-header {
 
 .about-visitor-map-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: clamp(18px, 2vw, 32px);
+  gap: clamp(14px, 2vw, 32px);
   min-width: 0;
 }
 
@@ -3457,9 +3598,9 @@ body.cvpr-explorer-body.cvpr-nav-hidden .site-header {
   font-family: "Faire Octave", Georgia, "Times New Roman", serif;
   font-size: clamp(34px, 3.5vw, 60px);
   font-weight: 400;
-  line-height: 0.82;
+  line-height: 0.96;
   letter-spacing: -0.03em;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .about-visitor-map-frame {
@@ -3766,6 +3907,8 @@ body.cvpr-explorer-body.cvpr-nav-hidden .site-header {
   .brand-logo { width: 132px; }
   .nav-links { display: none; }
   .nav-button { min-height: 46px; padding: 0 16px; font-size: 18px; border-radius: 14px; }
+  .lang-switcher { top: 92px; right: 14px; }
+  .lang-switcher-button { min-height: 38px; padding: 0 11px; font-size: 13px; border-radius: 13px; }
   .github-icon { width: 22px; height: 22px; }
   .hero { min-height: 920px; }
   .hero-grid { grid-template-columns: 1fr; }

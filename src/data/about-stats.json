@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2026-12-17T14:05:05.735Z",
+  "updatedAt": "2026-12-18T07:18:39.261Z",
   "github": {
     "stars": 209,
     "repos": 34,
     "source": "https://github.com/choucisan?tab=repositories"
   },
   "googleScholar": {
-    "citations": 9,
+    "citations": 10,
     "source": "https://scholar.google.com/citations?user=MLkojp4AAAAJ&hl=en",
-    "display": "9"
+    "display": "10"
   },
   "semanticScholar": {
     "citations": 9,
@@ -27,8 +27,8 @@
     "monthlySource": "https://huggingface.co/api/datasets?author=choucsan&limit=1000&full=true"
   },
   "modelscope": {
-    "downloads": 24415418,
-    "totalDownloads": 24415418,
+    "downloads": 24415421,
+    "totalDownloads": 24415421,
     "projects": 18,
     "models": 2,
     "datasets": 16,
@@ -43,7 +43,7 @@
     "visiblePosts": 31,
     "countedPosts": 31,
     "hasCompleteCollects": false,
-    "display": "2171",
+    "display": "2505",
     "source": "https://www.xiaohongshu.com/user/profile/624aab39000000001000d3bc",
     "strategy": "post-sum"
   }

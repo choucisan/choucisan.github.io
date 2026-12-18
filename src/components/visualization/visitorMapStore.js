@@ -13,13 +13,14 @@ const PAGE_SIZE = 1000;
 const MAX_PAGES = 20;
 
 export const locations = ref([]);
-export const summary = ref('Visitor map is loading.');
+export const mapStatus = ref('loading');
 export const isDetailsOpen = ref(false);
 export const activeLocationKey = ref('');
 
 let loadPromise;
 
-export const formatNumber = (value) => new Intl.NumberFormat('en-US').format(value || 0);
+export const formatNumber = (value, numberLocale = 'en-US') =>
+  new Intl.NumberFormat(numberLocale).format(value || 0);
 
 const toTitleCase = (value) => String(value ?? '')
   .trim()
@@ -258,13 +259,9 @@ export const normalizedLocations = computed(() => {
     });
 });
 
-const refreshSummary = () => {
-  const items = normalizedLocations.value;
-  const totalVisitors = items.reduce((sum, item) => sum + Number(item.visitors || 0), 0);
-  summary.value = items.length
-    ? `${formatNumber(totalVisitors)} visitors · ${formatNumber(items.length)} cities`
-    : 'Collecting city-level visitor signals.';
-};
+export const totalVisitorCount = computed(() =>
+  normalizedLocations.value.reduce((sum, item) => sum + Number(item.visitors || 0), 0)
+);
 
 export const setActiveLocation = (key) => {
   activeLocationKey.value = key ?? '';
@@ -274,6 +271,7 @@ export const ensureVisitorMapLoaded = async () => {
   if (loadPromise) return loadPromise;
 
   loadPromise = (async () => {
+    mapStatus.value = 'loading';
     try {
       await window.OneThreeSupabase?.recordVisitorLocation?.();
     } catch (error) {
@@ -283,10 +281,10 @@ export const ensureVisitorMapLoaded = async () => {
     try {
       const data = await fetchAllVisitorLocations();
       locations.value = Array.isArray(data) ? data : [];
-      refreshSummary();
+      mapStatus.value = 'ready';
     } catch (error) {
       console.warn('[OneThree] Visitor map failed:', error);
-      summary.value = 'Visitor map is unavailable.';
+      mapStatus.value = 'error';
     }
   })();
 

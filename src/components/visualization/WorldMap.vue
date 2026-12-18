@@ -1,5 +1,5 @@
 <template>
-  <svg class="visitor-vue-map-svg" viewBox="-36 -22 1072 544" role="img" aria-label="City-level visitor world map">
+  <svg class="visitor-vue-map-svg" viewBox="-36 -22 1072 544" role="img" :aria-label="resolvedLabels.mapAria">
     <defs>
       <clipPath v-if="activeTooltip" id="visitorVueTooltipClip">
         <rect
@@ -114,8 +114,35 @@ const props = defineProps({
   activeKey: {
     type: String,
     default: ''
+  },
+  locale: {
+    type: String,
+    default: 'en'
+  },
+  labels: {
+    type: Object,
+    default: () => ({})
   }
 });
+
+const NUMBER_LOCALES = {
+  en: 'en-US',
+  zh: 'zh-CN',
+  ja: 'ja-JP',
+  ko: 'ko-KR',
+  de: 'de-DE',
+  fr: 'fr-FR'
+};
+
+const DEFAULT_LABELS = {
+  visitorSingular: 'visitor',
+  visitorPlural: 'visitors',
+  mapAria: 'City-level visitor world map',
+  unknownLocation: 'Unknown location'
+};
+
+const numberLocale = computed(() => NUMBER_LOCALES[props.locale] || 'en-US');
+const resolvedLabels = computed(() => ({ ...DEFAULT_LABELS, ...(props.labels || {}) }));
 
 defineEmits(['activatePoint', 'clearActivePoint']);
 
@@ -145,7 +172,7 @@ const renderedDots = computed(() => props.dots
     };
   }));
 
-const formatNumber = (value) => new Intl.NumberFormat('en-US').format(value || 0);
+const formatNumber = (value) => new Intl.NumberFormat(numberLocale.value).format(value || 0);
 
 const pointDots = computed(() => {
   const seen = new Map();
@@ -207,10 +234,13 @@ const activeTooltip = computed(() => {
   const point = pointDots.value.find((item) => item.key === props.activeKey);
   if (!point) return null;
 
-  const city = point.city || point.place || 'Unknown location';
+  const l = resolvedLabels.value;
+  const city = point.city || point.place || l.unknownLocation;
   const rawCountry = point.country_name || point.country || '';
   const country = rawCountry.toLowerCase() === city.toLowerCase() ? '' : rawCountry;
-  const count = `${formatNumber(point.visitors)} ${point.visitors === 1 ? 'visitor' : 'visitors'}`;
+  const visitorUnit = point.visitors === 1 ? l.visitorSingular : l.visitorPlural;
+  const compactJoin = ['zh', 'ja', 'ko'].includes(props.locale);
+  const count = `${formatNumber(point.visitors)}${compactJoin ? '' : ' '}${visitorUnit}`;
   const countWidth = count.length * 6.2 + 18;
   const textWidth = Math.max(city.length, country.length) * 6.8;
   const width = Math.min(330, Math.max(190, textWidth + countWidth + 30));
