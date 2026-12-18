@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getActiveTheme } from '../config/theme';
 import { DEFAULT_LOCALE, type Locale } from '../i18n/config';
 import { getUiCopy } from '../i18n/ui';
 
 const { locale = DEFAULT_LOCALE } = Astro.props as { locale?: Locale };
 const copy = getUiCopy(locale);
 const slideDecks = copy.slides.decks;
+const theme = getActiveTheme();
 ---
 <BaseLayout
   locale={locale}
@@ -14,11 +16,12 @@ const slideDecks = copy.slides.decks;
   image="/assets/slides/webgym-cover.jpg"
   headerMode="glass"
   bodyClass="archive-body slides-body"
+  enableSeasonalEffect={true}
 >
   <main class="slides-page collection-archive">
     <section class="slides-hero collection-hero">
-      <img class="collection-cloud collection-cloud-left" src="/assets/hero/cloud-large.png" alt="" aria-hidden="true" />
-      <img class="collection-cloud collection-cloud-right" src="/assets/hero/cloud-large.png" alt="" aria-hidden="true" />
+      <img class="collection-cloud collection-cloud-left" src={theme.assets.archiveCloud} alt="" aria-hidden="true" />
+      <img class="collection-cloud collection-cloud-right" src={theme.assets.archiveCloud} alt="" aria-hidden="true" />
       <div class="container collection-hero-inner">
         <h1 class="collection-title">{copy.slides.heroTitle}</h1>
         <p class="collection-lede">{copy.slides.heroLede}</p>

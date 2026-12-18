@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import VisitorMapSummary from '../components/visualization/VisitorMapSummary.vue';
 import VisitorWorldMap from '../components/visualization/VisitorWorldMap.vue';
 import aboutStats from '../data/about-stats.json';
+import { getActiveTheme } from '../config/theme';
 import { DEFAULT_LOCALE, LOCALE_META, formatLocalizedDate, localizePath, type Locale } from '../i18n/config';
 import { getUiCopy } from '../i18n/ui';
 import { getLocalizedCollection } from '../i18n/content';
@@ -10,6 +11,7 @@ import { getLocalizedCollection } from '../i18n/content';
 const { locale = DEFAULT_LOCALE } = Astro.props as { locale?: Locale };
 const copy = getUiCopy(locale);
 const localeMeta = LOCALE_META[locale];
+const theme = getActiveTheme();
 
 const publications = await getLocalizedCollection('publications', locale);
 const collectionItems = await getLocalizedCollection('collections', locale);
@@ -86,6 +88,7 @@ const personStructuredData = {
   structuredData={personStructuredData}
   bodyClass="about-body"
   showFooterIllustration={false}
+  enableSeasonalEffect={true}
 >
   <main class="about-page" data-about-page>
     <section class="about-story">
@@ -99,8 +102,8 @@ const personStructuredData = {
         </div>
       </div>
       <div class="about-clouds" aria-hidden="true">
-        <img class="about-cloud about-cloud-left" src="/assets/hero/cloud-large.png" alt="" />
-        <img class="about-cloud about-cloud-right" src="/assets/hero/cloud-large.png" alt="" />
+        <img class="about-cloud about-cloud-left" src={theme.assets.heroCloud} alt="" />
+        <img class="about-cloud about-cloud-right" src={theme.assets.heroCloud} alt="" />
       </div>
     </section>
     <section class="about-profile" data-about-portfolio>
@@ -234,10 +237,10 @@ const personStructuredData = {
       </div>
     </section>
     <section class="pink-cloud-transition about-pink-cloud-transition" data-reveal-scene aria-hidden="true">
-      <img class="pink-cloud pink-cloud-left" src="/assets/scene/pink-cloud.png" alt="" loading="lazy" />
-      <img class="pink-cloud pink-cloud-right" src="/assets/scene/pink-cloud.png" alt="" loading="lazy" />
-      <img class="pink-cloud-bird pink-cloud-bird-large" src="/assets/hero/goose-main.png" alt="" loading="lazy" />
-      <img class="pink-cloud-bird pink-cloud-bird-small" src="/assets/hero/goose-left.png" alt="" loading="lazy" />
+      <img class="pink-cloud pink-cloud-left" src={theme.assets.transitionCloud} alt="" loading="lazy" />
+      <img class="pink-cloud pink-cloud-right" src={theme.assets.transitionCloud} alt="" loading="lazy" />
+      <img class="pink-cloud-bird pink-cloud-bird-large" src={theme.assets.gooseMain} alt="" loading="lazy" />
+      <img class="pink-cloud-bird pink-cloud-bird-small" src={theme.assets.gooseLeft} alt="" loading="lazy" />
     </section>
     <section class="about-contact">
       <div class="container about-contact-grid">
@@ -337,10 +340,10 @@ const personStructuredData = {
       </div>
     </section>
     <section class="garden-transition about-garden-transition" data-reveal-scene aria-hidden="true">
-      <img class="transition-branch transition-branch-left" src="/assets/scene/branch-left.png" alt="" loading="lazy" />
-      <img class="transition-branch transition-branch-right" src="/assets/scene/branch-right.png" alt="" loading="lazy" />
-      <img class="transition-dove transition-dove-large" src="/assets/scene/dove-large.png" alt="" loading="lazy" />
-      <img class="transition-dove transition-dove-small" src="/assets/scene/dove-small.png" alt="" loading="lazy" />
+      <img class="transition-branch transition-branch-left" src={theme.assets.branchLeft} alt="" loading="lazy" />
+      <img class="transition-branch transition-branch-right" src={theme.assets.branchRight} alt="" loading="lazy" />
+      <img class="transition-dove transition-dove-large" src={theme.assets.doveLarge} alt="" loading="lazy" />
+      <img class="transition-dove transition-dove-small" src={theme.assets.doveSmall} alt="" loading="lazy" />
     </section>
     <section class="about-visitor-map" data-reveal-scene data-visitor-map>
       <div class="container about-visitor-map-inner">
@@ -355,7 +358,7 @@ const personStructuredData = {
     </section>
     <section class="about-footer-garden" data-reveal-scene aria-hidden="true">
       <img class="about-bottom-logo" src="/assets/logo/title-large.png" alt="" loading="lazy" />
-      <img class="about-footer-flower" src="/assets/footer/footer.png" alt="" loading="lazy" />
+      <img class="about-footer-flower" src={theme.assets.footerIllustration} alt="" loading="lazy" />
     </section>
   </main>
   <script>

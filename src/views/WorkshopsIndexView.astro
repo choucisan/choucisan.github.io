@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CollectionCard from '../components/CollectionCard.astro';
+import { getActiveTheme } from '../config/theme';
 import { DEFAULT_LOCALE, type Locale } from '../i18n/config';
 import { getUiCopy } from '../i18n/ui';
 import { getLocalizedCollection } from '../i18n/content';
@@ -8,6 +9,7 @@ import { getLocalizedCollection } from '../i18n/content';
 const { locale = DEFAULT_LOCALE } = Astro.props as { locale?: Locale };
 const copy = getUiCopy(locale);
 const archive = copy.archives.workshops;
+const theme = getActiveTheme();
 
 const workshopItems = await getLocalizedCollection('workshops', locale);
 const filterLabels = Array.from(
@@ -20,11 +22,12 @@ const filterLabels = Array.from(
   description={archive.description}
   headerMode="glass"
   bodyClass="archive-body"
+  enableSeasonalEffect={true}
 >
   <main class="collection-archive">
     <section class="collection-hero">
-      <img class="collection-cloud collection-cloud-left" src="/assets/hero/cloud-large.png" alt="" aria-hidden="true" />
-      <img class="collection-cloud collection-cloud-right" src="/assets/hero/cloud-large.png" alt="" aria-hidden="true" />
+      <img class="collection-cloud collection-cloud-left" src={theme.assets.archiveCloud} alt="" aria-hidden="true" />
+      <img class="collection-cloud collection-cloud-right" src={theme.assets.archiveCloud} alt="" aria-hidden="true" />
       <div class="container collection-hero-inner">
         <h1 class="collection-title">{archive.heroTitle}</h1>
         <p class="collection-lede">{archive.heroLede}</p>

@@ -3,12 +3,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PublicationCard from '../components/PublicationCard.astro';
 import CollectionCard from '../components/CollectionCard.astro';
 import BlogCard from '../components/BlogCard.astro';
+import { getActiveTheme } from '../config/theme';
 import { DEFAULT_LOCALE, localizePath, type Locale } from '../i18n/config';
 import { getUiCopy } from '../i18n/ui';
 import { getLocalizedCollection } from '../i18n/content';
 
 const { locale = DEFAULT_LOCALE } = Astro.props as { locale?: Locale };
 const copy = getUiCopy(locale);
+const theme = getActiveTheme();
 
 const publications = (await getLocalizedCollection('publications', locale)).slice(0, 3);
 const collectionItems = (await getLocalizedCollection('collections', locale)).slice(0, 3);
@@ -20,19 +22,20 @@ const blogItems = (await getLocalizedCollection('blogs', locale)).slice(0, 3);
   title={copy.home.title}
   description={copy.home.description}
   showSiteCounter={true}
+  enableSeasonalEffect={true}
 >
   <main>
     <section class="hero">
       <div class="hero-art" aria-hidden="true">
         <div class="hero-cloud">
-          <img class="hero-cloud-image" src="/assets/hero/cloud-large.png" alt="" />
+          <img class="hero-cloud-image" src={theme.assets.heroCloud} alt="" />
         </div>
         <div class="geese">
-          <img class="goose goose-1" src="/assets/hero/goose-left.png" alt="" />
-          <img class="goose goose-2" src="/assets/hero/goose-main.png" alt="" />
-          <img class="goose goose-3" src="/assets/hero/goose-right.png" alt="" />
-          <img class="goose goose-4" src="/assets/hero/goose-main.png" alt="" />
-          <img class="goose goose-5" src="/assets/hero/goose-small.png" alt="" />
+          <img class="goose goose-1" src={theme.assets.gooseLeft} alt="" />
+          <img class="goose goose-2" src={theme.assets.gooseMain} alt="" />
+          <img class="goose goose-3" src={theme.assets.gooseRight} alt="" />
+          <img class="goose goose-4" src={theme.assets.gooseMain} alt="" />
+          <img class="goose goose-5" src={theme.assets.gooseSmall} alt="" />
         </div>
       </div>
       <div class="container hero-grid">
@@ -65,10 +68,10 @@ const blogItems = (await getLocalizedCollection('blogs', locale)).slice(0, 3);
     </section>
 
     <section class="pink-cloud-transition" data-reveal-scene aria-hidden="true">
-      <img class="pink-cloud pink-cloud-left" src="/assets/scene/pink-cloud.png" alt="" loading="lazy" />
-      <img class="pink-cloud pink-cloud-right" src="/assets/scene/pink-cloud.png" alt="" loading="lazy" />
-      <img class="pink-cloud-bird pink-cloud-bird-large" src="/assets/hero/goose-main.png" alt="" loading="lazy" />
-      <img class="pink-cloud-bird pink-cloud-bird-small" src="/assets/hero/goose-left.png" alt="" loading="lazy" />
+      <img class="pink-cloud pink-cloud-left" src={theme.assets.transitionCloud} alt="" loading="lazy" />
+      <img class="pink-cloud pink-cloud-right" src={theme.assets.transitionCloud} alt="" loading="lazy" />
+      <img class="pink-cloud-bird pink-cloud-bird-large" src={theme.assets.gooseMain} alt="" loading="lazy" />
+      <img class="pink-cloud-bird pink-cloud-bird-small" src={theme.assets.gooseLeft} alt="" loading="lazy" />
     </section>
 
     <section class="section" id="collections">
@@ -87,8 +90,8 @@ const blogItems = (await getLocalizedCollection('blogs', locale)).slice(0, 3);
     </section>
 
     <section class="collection-cloud-transition" data-reveal-scene aria-hidden="true">
-      <img class="collection-transition-cloud collection-transition-cloud-left" src="/assets/hero/cloud-large.png" alt="" loading="lazy" />
-      <img class="collection-transition-cloud collection-transition-cloud-right" src="/assets/hero/cloud-large.png" alt="" loading="lazy" />
+      <img class="collection-transition-cloud collection-transition-cloud-left" src={theme.assets.collectionCloud} alt="" loading="lazy" />
+      <img class="collection-transition-cloud collection-transition-cloud-right" src={theme.assets.collectionCloud} alt="" loading="lazy" />
     </section>
 
     <section class="section" id="workshops">
@@ -107,10 +110,10 @@ const blogItems = (await getLocalizedCollection('blogs', locale)).slice(0, 3);
     </section>
 
     <section class="garden-transition" data-reveal-scene aria-hidden="true">
-      <img class="transition-branch transition-branch-left" src="/assets/scene/branch-left.png" alt="" loading="lazy" />
-      <img class="transition-branch transition-branch-right" src="/assets/scene/branch-right.png" alt="" loading="lazy" />
-      <img class="transition-dove transition-dove-large" src="/assets/scene/dove-large.png" alt="" loading="lazy" />
-      <img class="transition-dove transition-dove-small" src="/assets/scene/dove-small.png" alt="" loading="lazy" />
+      <img class="transition-branch transition-branch-left" src={theme.assets.branchLeft} alt="" loading="lazy" />
+      <img class="transition-branch transition-branch-right" src={theme.assets.branchRight} alt="" loading="lazy" />
+      <img class="transition-dove transition-dove-large" src={theme.assets.doveLarge} alt="" loading="lazy" />
+      <img class="transition-dove transition-dove-small" src={theme.assets.doveSmall} alt="" loading="lazy" />
     </section>
 
     <section class="section" id="blogs">

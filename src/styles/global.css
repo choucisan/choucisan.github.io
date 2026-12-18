@@ -4747,3 +4747,44 @@ body.cvpr-explorer-body.cvpr-nav-hidden .lang-switcher {
   }
   .about-portfolio-tabs button { min-width: 0; flex: none; padding: 0 2px; font-size: 15px; }
 }
+
+/* Seasonal Themes & Ambient Effects */
+.seasonal-effect-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+}
+
+html[data-theme="winter"] .hero::before {
+  background: linear-gradient(180deg, rgb(44, 86, 144) 0%, rgb(138, 182, 222) 56%, rgb(214, 232, 245) 86%, var(--cream) 100%);
+}
+
+html[data-theme="winter"] .pink-cloud-transition {
+  background: linear-gradient(180deg, var(--cream) 0%, #eef4fa 45%, var(--cream) 100%);
+}
+
+html[data-theme="winter"] .collection-cloud-transition {
+  background: linear-gradient(180deg, var(--cream) 0%, #f0f5fa 48%, var(--cream) 100%);
+}
+
+html[data-theme="winter"] .garden-transition {
+  background: linear-gradient(180deg, var(--cream) 0%, #eff5fb 50%, var(--cream) 100%);
+}
+
+html[data-theme="winter"] .about-pink-cloud-transition,
+html[data-theme="winter"] .about-garden-transition {
+  background: transparent;
+}
+
+html[data-theme="winter"] body.archive-body:not(.cvpr-explorer-body):not(.gaokao-compass-body) {
+  background-image:
+    linear-gradient(
+      180deg,
+      #c6ddf2 0,
+      #deedf8 520px,
+      #edf4f9 920px,
+      #f5f6f1 1320px,
+      var(--cream) 1720px
+    );
+}

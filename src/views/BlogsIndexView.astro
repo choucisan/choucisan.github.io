@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BlogCard from '../components/BlogCard.astro';
+import { getActiveTheme } from '../config/theme';
 import { DEFAULT_LOCALE, type Locale } from '../i18n/config';
 import { getUiCopy } from '../i18n/ui';
 import { getLocalizedCollection } from '../i18n/content';
@@ -8,6 +9,7 @@ import { getLocalizedCollection } from '../i18n/content';
 const { locale = DEFAULT_LOCALE } = Astro.props as { locale?: Locale };
 const copy = getUiCopy(locale);
 const archive = copy.archives.blogs;
+const theme = getActiveTheme();
 
 const blogItems = await getLocalizedCollection('blogs', locale);
 const filterLabels = Array.from(
@@ -20,11 +22,12 @@ const filterLabels = Array.from(
   description={archive.description}
   headerMode="glass"
   bodyClass="archive-body"
+  enableSeasonalEffect={true}
 >
   <main class="blog-archive publication-archive">
     <section class="blog-hero publication-hero">
-      <img class="blog-cloud publication-cloud publication-cloud-left" src="/assets/hero/cloud-large.png" alt="" aria-hidden="true" />
-      <img class="blog-cloud publication-cloud publication-cloud-right" src="/assets/hero/cloud-large.png" alt="" aria-hidden="true" />
+      <img class="blog-cloud publication-cloud publication-cloud-left" src={theme.assets.archiveCloud} alt="" aria-hidden="true" />
+      <img class="blog-cloud publication-cloud publication-cloud-right" src={theme.assets.archiveCloud} alt="" aria-hidden="true" />
       <div class="container blog-hero-inner publication-hero-inner">
         <h1 class="blog-title publication-title">{archive.heroTitle}</h1>
         <p class="blog-lede publication-lede">{archive.heroLede}</p>

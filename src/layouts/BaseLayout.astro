@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import SeasonalEffects from '../components/SeasonalEffects.astro';
+import { getActiveTheme } from '../config/theme';
 import {
   DEFAULT_LOCALE,
   LOCALES,
@@ -13,6 +15,7 @@ import {
 } from '../i18n/config';
 import { getUiCopy } from '../i18n/ui';
 
+const activeTheme = getActiveTheme();
 const inferredLocale = getLocaleFromPath(Astro.url.pathname);
 const locale: Locale = normalizeLocale(Astro.props.locale ?? inferredLocale ?? DEFAULT_LOCALE);
 const localeMeta = LOCALE_META[locale];
@@ -28,7 +31,8 @@ const {
   headerMode = 'auto',
   bodyClass = '',
   showSiteCounter = false,
-  showFooterIllustration = true
+  showFooterIllustration = true,
+  enableSeasonalEffect = false
 } = Astro.props;
 
 const siteUrl = 'https://choucisan.github.io';
@@ -43,7 +47,7 @@ const langOptions = LOCALES.map((code) => ({
 }));
 ---
 <!doctype html>
-<html lang={localeMeta.htmlLang} data-locale={locale}>
+<html lang={localeMeta.htmlLang} data-locale={locale} data-theme={activeTheme.id}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -52,7 +56,7 @@ const langOptions = LOCALES.map((code) => ({
     <meta name="robots" content="index, follow" />
     <meta name="msvalidate.01" content="D2DACB47E823A27BED79104A6244B3B0" />
     <meta name="google-site-verification" content="kDuimJ6Kx59N7ZBwPgPk0l4SM5_rn7Pwb71CpM4w5SM" />
-    <meta name="theme-color" content="#315f56" />
+    <meta name="theme-color" content={activeTheme.themeColor} />
     <link rel="canonical" href={canonicalUrl} />
     {alternates.links.map((alt) => (
       <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
@@ -136,11 +140,12 @@ const langOptions = LOCALES.map((code) => ({
         ))}
       </div>
     </div>
+    {enableSeasonalEffect && <SeasonalEffects effect={activeTheme.effect} />}
     <slot />
     <footer class="footer">
       {showFooterIllustration && (
         <div class="footer-illustration" aria-hidden="true">
-          <img class="footer-illustration-image" src="/assets/footer/footer.png" alt="" loading="lazy" />
+          <img class="footer-illustration-image" src={activeTheme.assets.footerIllustration} alt="" loading="lazy" />
         </div>
       )}
       <div class="container footer-inner">
