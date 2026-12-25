@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T14:38:12.576Z",
+  "updatedAt": "2026-12-25T13:57:41.494Z",
   "github": {
     "stars": 211,
     "repos": 34,
@@ -11,24 +11,24 @@
     "display": "10"
   },
   "semanticScholar": {
-    "citations": 9,
+    "citations": 10,
     "papers": 2,
     "hIndex": 1,
     "source": "https://www.semanticscholar.org/author/Zhishan-Zou/2449782969",
     "apiSource": "https://api.semanticscholar.org/graph/v1/author/2449782969?fields=name,citationCount,paperCount,hIndex,papers.citationCount",
-    "display": "9"
+    "display": "10"
   },
   "huggingface": {
     "downloads": 2574,
     "totalDownloads": 2574,
-    "monthlyDownloads": 221449,
+    "monthlyDownloads": 235779,
     "projects": 17,
     "source": "https://huggingface.co/choucsan",
     "monthlySource": "https://huggingface.co/api/datasets?author=choucsan&limit=1000&full=true"
   },
   "modelscope": {
-    "downloads": 24415467,
-    "totalDownloads": 24415467,
+    "downloads": 24415803,
+    "totalDownloads": 24415803,
     "projects": 18,
     "models": 2,
     "datasets": 16,
