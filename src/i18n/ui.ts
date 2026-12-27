@@ -231,8 +231,18 @@ const SLIDE_ASSETS = {
     filename: 'InternVideo3.pdf',
     tone: 'blue' as const
   },
-  abr4dl: {
+  dapo: {
     number: '03',
+    pages: 32,
+    size: '2.2 MB',
+    cover: '/assets/slides/dapo-cover.jpg',
+    file: '/slides/DAPO.pdf?v=20261228',
+    filename: 'DAPO.pdf',
+    paper: 'https://arxiv.org/abs/2503.14476',
+    tone: 'blue' as const
+  },
+  abr4dl: {
+    number: '04',
     pages: 36,
     size: '5.6 MB',
     cover: '/assets/slides/abr4dl-cover.jpg',
@@ -377,6 +387,14 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
           description: 'A technical walkthrough of InternVideo3, covering visual-agent reasoning, M²LA cache compression, staged long-video training, benchmark results, and efficient agentic inference.',
           topics: ['Visual Agents', 'Long-Video Understanding', 'Efficient Attention'],
           date: 'Oct 2026'
+        },
+        {
+          ...SLIDE_ASSETS.dapo,
+          kind: 'Paper Reading',
+          title: 'DAPO: An Open-Source LLM Reinforcement Learning System at Scale',
+          description: 'A walkthrough from PPO and GRPO to DAPO for large-scale long-CoT LLM reinforcement learning, covering Clip-Higher, Dynamic Sampling, Token-Level Policy Gradient Loss, Overlong Reward Shaping, and SAPO.',
+          topics: ['LLM RL', 'GRPO & PPO', 'Long-CoT Reasoning'],
+          date: 'Dec 2025'
         },
         {
           ...SLIDE_ASSETS.abr4dl,
@@ -589,6 +607,14 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
           description: '系统梳理 InternVideo3 的技术细节，涵盖视觉智能体推理、M²LA 缓存压缩、分阶段长视频训练、基准评测表现及高效智能体推理。',
           topics: ['视觉智能体', '长视频理解', '高效注意力'],
           date: '2026年10月'
+        },
+        {
+          ...SLIDE_ASSETS.dapo,
+          kind: '论文精读',
+          title: 'DAPO：面向大规模长思维链的大语言模型开源强化学习系统',
+          description: '从 PPO 与 GRPO 出发系统梳理 DAPO 算法原理，详解 Clip-Higher、动态采样（Dynamic Sampling）、Token 级策略梯度损失、过长奖励塑形及 SAPO 等关键技术。',
+          topics: ['大模型强化学习', 'GRPO 与 PPO', '长思维链推理'],
+          date: '2025年12月'
         },
         {
           ...SLIDE_ASSETS.abr4dl,
@@ -832,6 +858,14 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
           date: '2026年10月'
         },
         {
+          ...SLIDE_ASSETS.dapo,
+          kind: '論文紹介',
+          title: 'DAPO：大規模 LLM のためのオープンソース強化学習システム',
+          description: 'PPO・GRPO から DAPO への発展を解説。長尺 CoT 推論向け強化学習における Clip-Higher、動的サンプリング、トークン単位ポリシー勾配損失、過長応答の報酬整形、SAPO を網羅します。',
+          topics: ['LLM 強化学習', 'GRPO と PPO', '長尺 CoT 推論'],
+          date: '2025年12月'
+        },
+        {
           ...SLIDE_ASSETS.abr4dl,
           kind: '研究入門',
           title: '深層学習におけるアブダクション推論（Abductive Reasoning）',
@@ -1071,6 +1105,14 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
           description: '시각 에이전트 추론, M²LA 캐시 압축, 단계적 장시간 비디오 학습, 벤치마크 결과 및 효율적인 에이전트 추론을 다루는 InternVideo3 기술 해설입니다.',
           topics: ['시각 에이전트', '장시간 비디오 이해', '효율적 어텐션'],
           date: '2026년 10월'
+        },
+        {
+          ...SLIDE_ASSETS.dapo,
+          kind: '논문 리딩',
+          title: 'DAPO: 대규모 LLM을 위한 오픈소스 강화학습 시스템',
+          description: 'PPO와 GRPO에서 DAPO로 이어지는 대규모 장문 CoT 강화학습 해설로, Clip-Higher, 동적 샘플링, 토큰 단위 정책 경사 손실, 과장 응답 보상 형성 및 SAPO를 다룹니다.',
+          topics: ['LLM 강화학습', 'GRPO & PPO', '장문 CoT 추론'],
+          date: '2025년 12월'
         },
         {
           ...SLIDE_ASSETS.abr4dl,
@@ -1314,6 +1356,14 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
           date: 'Okt. 2026'
         },
         {
+          ...SLIDE_ASSETS.dapo,
+          kind: 'Paper-Reading',
+          title: 'DAPO: Ein skalierbares Open-Source-Reinforcement-Learning-System für LLMs',
+          description: 'Ein Überblick von PPO und GRPO bis DAPO für großskaliges Long-CoT-RL bei Sprachmodellen – inklusive Clip-Higher, Dynamic Sampling, Token-Level Policy Gradient Loss, Overlong Reward Shaping und SAPO.',
+          topics: ['LLM-RL', 'GRPO & PPO', 'Long-CoT-Reasoning'],
+          date: 'Dez. 2025'
+        },
+        {
           ...SLIDE_ASSETS.abr4dl,
           kind: 'Forschungseinführung',
           title: 'Abduktives Schlussfolgern im Deep Learning',
@@ -1553,6 +1603,14 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
           description: 'Analyse technique d’InternVideo3 : raisonnement d’agent visuel, compression de cache M²LA, entraînement progressif sur vidéos longues, benchmarks et inférence agentique efficace.',
           topics: ['Agents visuels', 'Vidéos longues', 'Attention efficace'],
           date: 'Oct. 2026'
+        },
+        {
+          ...SLIDE_ASSETS.dapo,
+          kind: 'Lecture d’article',
+          title: 'DAPO : un système open source d’apprentissage par renforcement à grande échelle pour les LLM',
+          description: 'Parcours de PPO et GRPO jusqu’à DAPO pour le RL à longue chaîne de pensée (long-CoT) : Clip-Higher, échantillonnage dynamique, perte de gradient de politique au niveau token, façonnage de récompense et SAPO.',
+          topics: ['RL pour LLM', 'GRPO & PPO', 'Raisonnement Long-CoT'],
+          date: 'Déc. 2025'
         },
         {
           ...SLIDE_ASSETS.abr4dl,

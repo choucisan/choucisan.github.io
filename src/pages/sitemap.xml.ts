@@ -1,7 +1,7 @@
 import { LOCALES, LOCALE_META, localizePath } from '../i18n/config';
 import { getLocalizedCollection } from '../i18n/content';
 
-const staticRoutes = ['/', '/about/', '/blogs/', '/collections/', '/publications/', '/slides/', '/workshops/'];
+const staticRoutes = ['/', '/blogs/', '/collections/', '/publications/', '/slides/', '/workshops/'];
 
 const escapeXml = (value: string) =>
   value
@@ -26,10 +26,13 @@ export async function GET({ site }: { site: URL }) {
     ...workshops.map((item) => ({ path: `/workshops/${item.slug}/`, lastmod: item.data.pubDate }))
   ];
 
-  const singleLocaleEntries: { path: string; lastmod?: Date }[] = publications.map((item) => ({
-    path: `/publications/${item.slug}/`,
-    lastmod: item.data.pubDate
-  }));
+  const singleLocaleEntries: { path: string; lastmod?: Date }[] = [
+    { path: '/about/' },
+    ...publications.map((item) => ({
+      path: `/publications/${item.slug}/`,
+      lastmod: item.data.pubDate
+    }))
+  ];
 
   const urls: string[] = [];
 

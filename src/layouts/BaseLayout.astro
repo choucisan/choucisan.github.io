@@ -32,7 +32,8 @@ const {
   bodyClass = '',
   showSiteCounter = false,
   showFooterIllustration = true,
-  enableSeasonalEffect = false
+  enableSeasonalEffect = false,
+  isMultilingual = true
 } = Astro.props;
 
 const siteUrl = 'https://choucisan.github.io';
@@ -58,10 +59,10 @@ const langOptions = LOCALES.map((code) => ({
     <meta name="google-site-verification" content="kDuimJ6Kx59N7ZBwPgPk0l4SM5_rn7Pwb71CpM4w5SM" />
     <meta name="theme-color" content={activeTheme.themeColor} />
     <link rel="canonical" href={canonicalUrl} />
-    {alternates.links.map((alt) => (
+    {isMultilingual && alternates.links.map((alt) => (
       <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
     ))}
-    <link rel="alternate" hreflang="x-default" href={alternates.xDefault} />
+    {isMultilingual && <link rel="alternate" hreflang="x-default" href={alternates.xDefault} />}
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="512x512" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -95,7 +96,7 @@ const langOptions = LOCALES.map((code) => ({
           <a href={localizePath('/workshops/', locale)}>{copy.nav.workshops}</a>
           <a href={localizePath('/blogs/', locale)}>{copy.nav.blogs}</a>
           <a href={localizePath('/slides/', locale)}>{copy.nav.slides}</a>
-          <a href={localizePath('/about/', locale)}>{copy.nav.about}</a>
+          <a href="/about/">{copy.nav.about}</a>
         </div>
         <a class="nav-button" href="https://github.com/choucisan" target="_blank" rel="noreferrer">
           <svg class="github-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -105,41 +106,43 @@ const langOptions = LOCALES.map((code) => ({
         </a>
       </nav>
     </header>
-    <div class={`lang-switcher ${headerMode === 'glass' ? 'is-glass' : ''}`} data-lang-switcher data-header-mode={headerMode}>
-      <button
-        class="lang-switcher-button"
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded="false"
-        aria-label={copy.nav.switchLanguage}
-        title={copy.nav.switchLanguage}
-        data-lang-toggle
-      >
-        <svg class="lang-globe-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8" />
-          <path d="M2.8 12h18.4M12 2.8a13.5 13.5 0 0 1 0 18.4M12 2.8a13.5 13.5 0 0 0 0 18.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-        </svg>
-        <span>{localeMeta.shortLabel}</span>
-        <svg class="lang-chevron-icon" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M4.2 6.2 8 10l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </button>
-      <div class="lang-switcher-menu" role="menu" hidden data-lang-menu>
-        {langOptions.map((option) => (
-          <a
-            class:list={['lang-switcher-option', { 'is-active': option.isActive }]}
-            href={option.href}
-            hreflang={option.hreflang}
-            role="menuitemradio"
-            aria-checked={option.isActive ? 'true' : 'false'}
-            data-lang-option={option.code}
-          >
-            <span class="lang-option-name">{option.nativeName}</span>
-            <span class="lang-option-code">{option.shortLabel}</span>
-          </a>
-        ))}
+    {isMultilingual && (
+      <div class={`lang-switcher ${headerMode === 'glass' ? 'is-glass' : ''}`} data-lang-switcher data-header-mode={headerMode}>
+        <button
+          class="lang-switcher-button"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-label={copy.nav.switchLanguage}
+          title={copy.nav.switchLanguage}
+          data-lang-toggle
+        >
+          <svg class="lang-globe-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <path d="M2.8 12h18.4M12 2.8a13.5 13.5 0 0 1 0 18.4M12 2.8a13.5 13.5 0 0 0 0 18.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <span>{localeMeta.shortLabel}</span>
+          <svg class="lang-chevron-icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M4.2 6.2 8 10l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <div class="lang-switcher-menu" role="menu" hidden data-lang-menu>
+          {langOptions.map((option) => (
+            <a
+              class:list={['lang-switcher-option', { 'is-active': option.isActive }]}
+              href={option.href}
+              hreflang={option.hreflang}
+              role="menuitemradio"
+              aria-checked={option.isActive ? 'true' : 'false'}
+              data-lang-option={option.code}
+            >
+              <span class="lang-option-name">{option.nativeName}</span>
+              <span class="lang-option-code">{option.shortLabel}</span>
+            </a>
+          ))}
+        </div>
       </div>
-    </div>
+    )}
     {enableSeasonalEffect && <SeasonalEffects effect={activeTheme.effect} />}
     <slot />
     <footer class="footer">
@@ -234,7 +237,7 @@ const langOptions = LOCALES.map((code) => ({
 
       try {
         const currentLocale = document.documentElement.dataset.locale;
-        if (currentLocale) {
+        if (currentLocale && langSwitcher) {
           window.localStorage.setItem('onethree_lang', currentLocale);
         }
       } catch {
