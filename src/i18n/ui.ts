@@ -222,17 +222,8 @@ const SLIDE_ASSETS = {
     paper: 'https://arxiv.org/abs/2601.02439v6',
     tone: 'blue' as const
   },
-  getpaperinfo: {
-    number: '02',
-    pages: 24,
-    size: '583 KB',
-    cover: '/assets/slides/getpaperinfo-cover.jpg',
-    file: '/slides/GetPaperInfo.pdf?v=20261228',
-    filename: 'GetPaperInfo.pdf',
-    tone: 'coral' as const
-  },
   internvideo3: {
-    number: '03',
+    number: '02',
     pages: 25,
     size: '5.6 MB',
     cover: '/assets/slides/internvideo3-cover.jpg',
@@ -241,7 +232,7 @@ const SLIDE_ASSETS = {
     tone: 'blue' as const
   },
   dapo: {
-    number: '04',
+    number: '03',
     pages: 32,
     size: '2.2 MB',
     cover: '/assets/slides/dapo-cover.jpg',
@@ -251,12 +242,21 @@ const SLIDE_ASSETS = {
     tone: 'blue' as const
   },
   getai4geoinfo: {
-    number: '05',
+    number: '04',
     pages: 14,
     size: '76 KB',
     cover: '/assets/slides/getai4geoinfo-cover.jpg',
     file: '/slides/GetAI4GeoInfo.pdf?v=20261228',
     filename: 'GetAI4GeoInfo.pdf',
+    tone: 'coral' as const
+  },
+  getpaperinfo: {
+    number: '05',
+    pages: 24,
+    size: '583 KB',
+    cover: '/assets/slides/getpaperinfo-cover.jpg',
+    file: '/slides/GetPaperInfo.pdf?v=20261228',
+    filename: 'GetPaperInfo.pdf',
     tone: 'coral' as const
   },
   abr4dl: {
@@ -399,14 +399,6 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
           date: 'Nov 2026'
         },
         {
-          ...SLIDE_ASSETS.getpaperinfo,
-          kind: 'Research Guide',
-          title: 'GetPaperInfo: Practical Guide to Discovering, Reading, and Reviewing Research Papers',
-          description: 'A curated workflow and toolkit for tracking and reading AI papers—covering arXiv, IEEE Xplore, ACM DL, Paper Copilot, Cool Paper, Daily Papers, alphaXiv, ChatPaper, DeepScholar, and AI peer-review tools.',
-          topics: ['Research Workflow', 'Paper Discovery', 'AI Tools'],
-          date: 'Nov 2026'
-        },
-        {
           ...SLIDE_ASSETS.internvideo3,
           kind: 'Paper Reading',
           title: 'InternVideo3: Agentify Foundation Models with Multimodal Contextual Reasoning',
@@ -428,6 +420,14 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
           title: 'GetAI4GeoInfo: Curated Platforms & Open-Source Tools for GeoAI and Earth Observation',
           description: 'A curated map of GeoAI, GIS, and Earth observation platforms and libraries—covering Spatial Edge, MappingGIS, Google Earth Engine, Mapbox, OpenGeos, ESA OpenSR, MapLibre, OpenLayers, Kepler.gl, Deck.gl, Cesium, and Leaflet.',
           topics: ['GeoAI', 'GIS & Mapping', 'Earth Observation'],
+          date: 'Nov 2025'
+        },
+        {
+          ...SLIDE_ASSETS.getpaperinfo,
+          kind: 'Research Guide',
+          title: 'GetPaperInfo: Practical Guide to Discovering, Reading, and Reviewing Research Papers',
+          description: 'A curated workflow and toolkit for tracking and reading AI papers—covering arXiv, IEEE Xplore, ACM DL, Paper Copilot, Cool Paper, Daily Papers, alphaXiv, ChatPaper, DeepScholar, and AI peer-review tools.',
+          topics: ['Research Workflow', 'Paper Discovery', 'AI Tools'],
           date: 'Nov 2025'
         },
         {
@@ -635,14 +635,6 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
           date: '2026年11月'
         },
         {
-          ...SLIDE_ASSETS.getpaperinfo,
-          kind: '科研指南',
-          title: 'GetPaperInfo：学术论文检索、阅读与审稿实用工具指南',
-          description: '系统整理 AI 论文追踪、阅读与审稿工作流，涵盖 arXiv、IEEE Xplore、ACM DL、Paper Copilot、Cool Paper、Daily Papers、alphaXiv、ChatPaper、DeepScholar 及智能体审稿工具。',
-          topics: ['科研工作流', '论文检索', 'AI 工具'],
-          date: '2026年11月'
-        },
-        {
           ...SLIDE_ASSETS.internvideo3,
           kind: '论文精读',
           title: 'InternVideo3：以多模态上下文推理赋予基础模型智能体能力',
@@ -664,6 +656,14 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
           title: 'GetAI4GeoInfo：地理空间智能（GeoAI）与地球观测精选平台和开源工具',
           description: '汇总 GeoAI、GIS 与地球观测领域的精选平台与开源地图库，涵盖 Spatial Edge、MappingGIS、Google Earth Engine、Mapbox、OpenGeos、ESA OpenSR、MapLibre、OpenLayers、Kepler.gl、Deck.gl、Cesium 与 Leaflet。',
           topics: ['GeoAI', 'GIS 与地图', '地球观测'],
+          date: '2025年11月'
+        },
+        {
+          ...SLIDE_ASSETS.getpaperinfo,
+          kind: '科研指南',
+          title: 'GetPaperInfo：学术论文检索、阅读与审稿实用工具指南',
+          description: '系统整理 AI 论文追踪、阅读与审稿工作流，涵盖 arXiv、IEEE Xplore、ACM DL、Paper Copilot、Cool Paper、Daily Papers、alphaXiv、ChatPaper、DeepScholar 及智能体审稿工具。',
+          topics: ['科研工作流', '论文检索', 'AI 工具'],
           date: '2025年11月'
         },
         {
@@ -900,14 +900,6 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
           date: '2026年11月'
         },
         {
-          ...SLIDE_ASSETS.getpaperinfo,
-          kind: '研究ガイド',
-          title: 'GetPaperInfo：論文の探索・精読・査読に役立つ実践ツールガイド',
-          description: 'AI 論文の収集・読解・レビューを支えるワークフローと主要ツールを網羅。arXiv、IEEE Xplore、ACM DL、Paper Copilot、Cool Paper、Daily Papers、alphaXiv、ChatPaper、DeepScholar、AI 査読ツールを紹介します。',
-          topics: ['研究ワークフロー', '論文検索', 'AI ツール'],
-          date: '2026年11月'
-        },
-        {
           ...SLIDE_ASSETS.internvideo3,
           kind: '論文紹介',
           title: 'InternVideo3：マルチモーダル文脈推論による基盤モデルのエージェント化',
@@ -929,6 +921,14 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
           title: 'GetAI4GeoInfo：GeoAI・地球観測向けプラットフォーム＆オープンソースツール集',
           description: 'GeoAI・GIS・地球観測の主要リソースを一覧整理。Spatial Edge、MappingGIS、Google Earth Engine、Mapbox、OpenGeos、ESA OpenSR、MapLibre、OpenLayers、Kepler.gl、Deck.gl、Cesium、Leaflet を紹介します。',
           topics: ['GeoAI', 'GIS・マッピング', '地球観測'],
+          date: '2025年11月'
+        },
+        {
+          ...SLIDE_ASSETS.getpaperinfo,
+          kind: '研究ガイド',
+          title: 'GetPaperInfo：論文の探索・精読・査読に役立つ実践ツールガイド',
+          description: 'AI 論文の収集・読解・レビューを支えるワークフローと主要ツールを網羅。arXiv、IEEE Xplore、ACM DL、Paper Copilot、Cool Paper、Daily Papers、alphaXiv、ChatPaper、DeepScholar、AI 査読ツールを紹介します。',
+          topics: ['研究ワークフロー', '論文検索', 'AI ツール'],
           date: '2025年11月'
         },
         {
@@ -1165,14 +1165,6 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
           date: '2026년 11월'
         },
         {
-          ...SLIDE_ASSETS.getpaperinfo,
-          kind: '연구 가이드',
-          title: 'GetPaperInfo: AI 논문 탐색·읽기·리뷰를 위한 실전 워크플로우와 도구 모음',
-          description: 'arXiv, IEEE Xplore, ACM DL, Paper Copilot, Cool Paper, Daily Papers, alphaXiv, ChatPaper, DeepScholar 및 AI 에이전트 리뷰어까지 논문 조사와 독해를 돕는 핵심 플랫폼을 정리했습니다.',
-          topics: ['연구 워크플로우', '논문 탐색', 'AI 도구'],
-          date: '2026년 11월'
-        },
-        {
           ...SLIDE_ASSETS.internvideo3,
           kind: '논문 리딩',
           title: 'InternVideo3: 멀티모달 맥락 추론으로 파운데이션 모델의 에이전트화',
@@ -1194,6 +1186,14 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
           title: 'GetAI4GeoInfo: GeoAI 및 지구 관측을 위한 핵심 플랫폼과 오픈소스 도구 모음',
           description: 'Spatial Edge, MappingGIS, Google Earth Engine, Mapbox, OpenGeos, ESA OpenSR, MapLibre, OpenLayers, Kepler.gl, Deck.gl, Cesium, Leaflet 등 GeoAI·GIS 분야의 필수 플랫폼과 라이브러리를 정리했습니다.',
           topics: ['GeoAI', 'GIS & 매핑', '지구 관측'],
+          date: '2025년 11월'
+        },
+        {
+          ...SLIDE_ASSETS.getpaperinfo,
+          kind: '연구 가이드',
+          title: 'GetPaperInfo: AI 논문 탐색·읽기·리뷰를 위한 실전 워크플로우와 도구 모음',
+          description: 'arXiv, IEEE Xplore, ACM DL, Paper Copilot, Cool Paper, Daily Papers, alphaXiv, ChatPaper, DeepScholar 및 AI 에이전트 리뷰어까지 논문 조사와 독해를 돕는 핵심 플랫폼을 정리했습니다.',
+          topics: ['연구 워크플로우', '논문 탐색', 'AI 도구'],
           date: '2025년 11월'
         },
         {
@@ -1430,14 +1430,6 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
           date: 'Nov. 2026'
         },
         {
-          ...SLIDE_ASSETS.getpaperinfo,
-          kind: 'Forschungsleitfaden',
-          title: 'GetPaperInfo: Praxisleitfaden zum Finden, Lesen und Begutachten von Forschungspapern',
-          description: 'Ein kuratierter Workflow mit wichtigen Plattformen für KI-Paper – von arXiv, IEEE Xplore, ACM DL, Paper Copilot, Cool Paper und Daily Papers bis zu alphaXiv, ChatPaper, DeepScholar und KI-Review-Tools.',
-          topics: ['Forschungsworkflow', 'Papersuche', 'KI-Tools'],
-          date: 'Nov. 2026'
-        },
-        {
           ...SLIDE_ASSETS.internvideo3,
           kind: 'Paper-Reading',
           title: 'InternVideo3: Foundation Models durch multimodales kontextuelles Schlussfolgern agentifizieren',
@@ -1459,6 +1451,14 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
           title: 'GetAI4GeoInfo: Kuratierte Plattformen & Open-Source-Tools für GeoAI und Erdbeobachtung',
           description: 'Eine kompakte Übersicht über GeoAI-, GIS- und Erdbeobachtungs-Ressourcen – darunter Spatial Edge, MappingGIS, Google Earth Engine, Mapbox, OpenGeos, ESA OpenSR, MapLibre, OpenLayers, Kepler.gl, Deck.gl, Cesium und Leaflet.',
           topics: ['GeoAI', 'GIS & Mapping', 'Erdbeobachtung'],
+          date: 'Nov. 2025'
+        },
+        {
+          ...SLIDE_ASSETS.getpaperinfo,
+          kind: 'Forschungsleitfaden',
+          title: 'GetPaperInfo: Praxisleitfaden zum Finden, Lesen und Begutachten von Forschungspapern',
+          description: 'Ein kuratierter Workflow mit wichtigen Plattformen für KI-Paper – von arXiv, IEEE Xplore, ACM DL, Paper Copilot, Cool Paper und Daily Papers bis zu alphaXiv, ChatPaper, DeepScholar und KI-Review-Tools.',
+          topics: ['Forschungsworkflow', 'Papersuche', 'KI-Tools'],
           date: 'Nov. 2025'
         },
         {
@@ -1695,14 +1695,6 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
           date: 'Nov. 2026'
         },
         {
-          ...SLIDE_ASSETS.getpaperinfo,
-          kind: 'Guide de recherche',
-          title: 'GetPaperInfo : guide pratique pour découvrir, lire et évaluer des articles scientifiques',
-          description: 'Un panorama d’outils et de workflows pour suivre et lire les articles d’IA : arXiv, IEEE Xplore, ACM DL, Paper Copilot, Cool Paper, Daily Papers, alphaXiv, ChatPaper, DeepScholar et outils de relecture par agents IA.',
-          topics: ['Workflow de recherche', 'Veille scientifique', 'Outils IA'],
-          date: 'Nov. 2026'
-        },
-        {
           ...SLIDE_ASSETS.internvideo3,
           kind: 'Lecture d’article',
           title: 'InternVideo3 : transformer les modèles de fondation en agents via le raisonnement contextuel multimodal',
@@ -1724,6 +1716,14 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
           title: 'GetAI4GeoInfo : plateformes et outils open source pour la GeoAI et l’observation de la Terre',
           description: 'Cartographie des ressources essentielles en GeoAI, SIG et observation de la Terre : Spatial Edge, MappingGIS, Google Earth Engine, Mapbox, OpenGeos, ESA OpenSR, MapLibre, OpenLayers, Kepler.gl, Deck.gl, Cesium et Leaflet.',
           topics: ['GeoAI', 'SIG & Cartographie', 'Observation de la Terre'],
+          date: 'Nov. 2025'
+        },
+        {
+          ...SLIDE_ASSETS.getpaperinfo,
+          kind: 'Guide de recherche',
+          title: 'GetPaperInfo : guide pratique pour découvrir, lire et évaluer des articles scientifiques',
+          description: 'Un panorama d’outils et de workflows pour suivre et lire les articles d’IA : arXiv, IEEE Xplore, ACM DL, Paper Copilot, Cool Paper, Daily Papers, alphaXiv, ChatPaper, DeepScholar et outils de relecture par agents IA.',
+          topics: ['Workflow de recherche', 'Veille scientifique', 'Outils IA'],
           date: 'Nov. 2025'
         },
         {
