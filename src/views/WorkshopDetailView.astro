@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleDetailShell from '../components/ArticleDetailShell.astro';
 import LabSafetyExplorer from '../components/workshops/LabSafetyExplorer.vue';
 import labSafetyDataUrl from '../data/lab-safety.csv.gz?url';
 import { DEFAULT_LOCALE, formatLocalizedDate, localizePath, type Locale } from '../i18n/config';
@@ -12,21 +13,27 @@ const { item, locale = DEFAULT_LOCALE } = Astro.props as {
   locale?: Locale;
 };
 const copy = getUiCopy(locale);
-const { Content } = await render(item.entry);
+const { Content, headings } = await render(item.entry);
 const isCvpr2026Intro = item.slug === 'cvpr2026intro';
 const isGaokaoCompass = item.slug === 'gaokao_compass';
 const isLabSafety = item.slug === 'lab_safety';
+const isStandardWorkshop = !isCvpr2026Intro && !isGaokaoCompass && !isLabSafety;
 const date = formatLocalizedDate(item.data.pubDate, locale);
 const canonicalPath = `/workshops/${item.slug}/`;
 const isZh = locale === 'zh';
+const workshopLinks = [
+  item.data.githubUrl && { label: 'GitHub', href: item.data.githubUrl, variant: 'github' },
+  item.data.huggingfaceUrl && { label: 'Hugging Face', href: item.data.huggingfaceUrl, variant: 'huggingface' },
+  item.data.bilibiliUrl && { label: 'Bilibili', href: item.data.bilibiliUrl, variant: 'bilibili' }
+].filter(Boolean) as { label: string; href: string; variant?: string }[];
 ---
 <BaseLayout
   locale={locale}
   title={`${isLabSafety ? (isZh ? '北邮实验室安全考试题库' : item.data.title) : item.data.title} | ${copy.nav.workshops}`}
   description={item.data.description}
   image={item.data.image}
-  headerMode="glass"
-  bodyClass={isCvpr2026Intro ? 'archive-body cvpr-explorer-body' : isGaokaoCompass ? 'archive-body gaokao-compass-body' : isLabSafety ? 'archive-body' : ''}
+  headerMode={isStandardWorkshop ? 'top-only' : 'glass'}
+  bodyClass={isCvpr2026Intro ? 'archive-body cvpr-explorer-body' : isGaokaoCompass ? 'archive-body gaokao-compass-body' : isLabSafety ? 'archive-body' : 'detail-reading-body'}
 >
   {isLabSafety ? (
     <LabSafetyExplorer dataUrl={labSafetyDataUrl} client:load />
@@ -147,35 +154,22 @@ const isZh = locale === 'zh';
     </main>
     <script src="/assets/gaokao2025/app.js?v=20260627-2" defer></script>
   ) : (
-    <main class="collection-detail">
-      <section class="detail-hero">
-        <div class="container detail-hero-stack">
-          <a class="detail-back" href={localizePath('/workshops/', locale)}>{copy.detail.backToWorkshops}</a>
-          <p class="detail-kicker-pill">{item.data.platform}</p>
-          <h1>{item.data.title}</h1>
-          <p class="detail-description">{item.data.description}</p>
-          <div class="detail-meta">
-            <span>{date}</span>
-            {item.data.tags.map((tag) => <span>{tag}</span>)}
-            {item.data.githubUrl && <a class="detail-meta-link is-github" href={item.data.githubUrl} target="_blank" rel="noreferrer">GitHub</a>}
-            {item.data.huggingfaceUrl && <a class="detail-meta-link is-huggingface" href={item.data.huggingfaceUrl} target="_blank" rel="noreferrer">Hugging Face</a>}
-            {item.data.bilibiliUrl && <a class="detail-meta-link is-bilibili" href={item.data.bilibiliUrl} target="_blank" rel="noreferrer">Bilibili</a>}
-            <span
-              class="detail-view-counter"
-              data-page-views
-              data-page-views-label={copy.detail.viewsLabel}
-              data-page-views-path={canonicalPath}
-              hidden
-            >{copy.detail.viewsLabel} —</span>
-          </div>
-          <div class="detail-cover detail-cover-wide">
-            <img src={item.data.image} alt="" />
-          </div>
-        </div>
-      </section>
-      <article class="prose detail-page">
-        <Content />
-      </article>
-    </main>
+    <ArticleDetailShell
+      backHref={localizePath('/workshops/', locale)}
+      backLabel={copy.detail.backToWorkshops}
+      kicker={item.data.platform}
+      title={item.data.title}
+      description={item.data.description}
+      date={date}
+      tags={item.data.tags}
+      image={item.data.image}
+      canonicalPath={canonicalPath}
+      viewsLabel={copy.detail.viewsLabel}
+      tocTitle={copy.detail.tocTitle}
+      headings={headings}
+      links={workshopLinks}
+    >
+      <Content />
+    </ArticleDetailShell>
   )}
 </BaseLayout>

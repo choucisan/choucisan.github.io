@@ -1,0 +1,404 @@
+---
+import 'katex/dist/katex.min.css';
+
+interface HeadingItem {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface ActionLink {
+  label: string;
+  href: string;
+  variant?: string;
+}
+
+interface Props {
+  backHref: string;
+  backLabel: string;
+  kicker: string;
+  title: string;
+  description: string;
+  date: string;
+  tags: string[];
+  image?: string;
+  canonicalPath: string;
+  viewsLabel: string;
+  tocTitle: string;
+  headings?: HeadingItem[];
+  links?: ActionLink[];
+}
+
+const {
+  backHref,
+  backLabel,
+  kicker,
+  title,
+  description,
+  date,
+  tags = [],
+  image,
+  canonicalPath,
+  viewsLabel,
+  tocTitle,
+  headings = [],
+  links = []
+} = Astro.props;
+
+interface TocGroup {
+  slug: string;
+  text: string;
+  fullText: string;
+  children: { slug: string; text: string; fullText: string }[];
+}
+
+const formatTocLabel = (raw: string): string => {
+  let label = raw.trim();
+  // Remove leading numeric prefix like "1. " or "2. "
+  label = label.replace(/^\d+\.\s+/, '');
+  // If heading has a colon subtitle ("Topic: Long Explanation"), keep the concise topic before the colon
+  // unless the prefix is just a generic step marker ("Step 1", "第一步", etc.).
+  const colonIdx = label.search(/[:：]/);
+  if (colonIdx > 0) {
+    const before = label.slice(0, colonIdx).trim();
+    const after = label.slice(colonIdx + 1).trim();
+    const isStepPrefix = /^(step\s*\d+|第[一二三四五六七八九十\d]+步|步骤\s*\d+|schritt\s*\d+|étape\s*\d+|ステップ\s*\d+|단계\s*\d+)$/i.test(before);
+    if (isStepPrefix && after) {
+      label = `${before} · ${after}`;
+    } else if (before.length >= 2) {
+      label = before;
+    }
+  }
+  return label;
+};
+
+const h2AndH3 = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const tocGroups: TocGroup[] = [];
+
+for (const heading of h2AndH3) {
+  const shortText = formatTocLabel(heading.text);
+  if (heading.depth === 2 || tocGroups.length === 0) {
+    tocGroups.push({
+      slug: heading.slug,
+      text: shortText,
+      fullText: heading.text,
+      children: []
+    });
+  } else {
+    tocGroups[tocGroups.length - 1].children.push({
+      slug: heading.slug,
+      text: shortText,
+      fullText: heading.text
+    });
+  }
+}
+
+const showToc = tocGroups.length >= 2;
+---
+<main class="collection-detail detail-reading-page">
+  <section class="detail-hero">
+    <div class="detail-hero-inner">
+      <div class="detail-hero-nav">
+        <a class="detail-back" href={backHref}>{backLabel}</a>
+      </div>
+      <h1>{title}</h1>
+      <p class="detail-description">{description}</p>
+      <div class="detail-meta">
+        <span>{date}</span>
+        {kicker && <span class="detail-meta-sep" aria-hidden="true">·</span>}
+        {kicker && <span>{kicker}</span>}
+        <span
+          class="detail-view-counter"
+          data-page-views
+          data-page-views-label={viewsLabel}
+          data-page-views-path={canonicalPath}
+          hidden
+        >{viewsLabel} —</span>
+      </div>
+      {links.length > 0 && (
+        <div class="detail-actions">
+          {links.map((link) => (
+            <a
+              class={`detail-meta-link ${link.variant ? `is-${link.variant}` : ''}`}
+              href={link.href}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span>{link.label}</span>
+              <span class="detail-link-arrow" aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </div>
+      )}
+      {image && (
+        <figure class="detail-cover">
+          <img src={image} alt={title} />
+        </figure>
+      )}
+    </div>
+  </section>
+
+  <div class:list={['detail-body-shell', { 'has-toc': showToc }]}>
+    {showToc && (
+      <aside class="detail-toc" aria-label={tocTitle} data-detail-toc>
+        <div class="detail-toc-inner">
+          <span class="detail-toc-dot" aria-hidden="true" data-toc-dot></span>
+          <nav>
+            <ul class="detail-toc-list">
+              {tocGroups.map((group) => (
+                <li
+                  class:list={['detail-toc-item', { 'has-children': group.children.length > 0 }]}
+                  data-toc-group={group.slug}
+                >
+                  {group.children.length > 0 && (
+                    <button
+                      class="detail-toc-expander"
+                      type="button"
+                      aria-expanded="false"
+                      aria-label={group.text}
+                      data-toc-expander
+                    >
+                      <span aria-hidden="true">›</span>
+                    </button>
+                  )}
+                  <a
+                    class="detail-toc-link"
+                    href={`#${group.slug}`}
+                    title={group.fullText}
+                    data-toc-link={group.slug}
+                    data-toc-parent={group.slug}
+                  >
+                    {group.text}
+                  </a>
+                  {group.children.length > 0 && (
+                    <ul class="detail-toc-sublist">
+                      {group.children.map((child) => (
+                        <li class="detail-toc-subitem">
+                          <a
+                            class="detail-toc-link is-sub"
+                            href={`#${child.slug}`}
+                            title={child.fullText}
+                            data-toc-link={child.slug}
+                            data-toc-parent={group.slug}
+                          >
+                            {child.text}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </aside>
+    )}
+
+    <article class="prose detail-page detail-prose" data-detail-prose>
+      {showToc && (
+        <details class="detail-toc-mobile">
+          <summary>{tocTitle}</summary>
+          <nav aria-label={tocTitle}>
+            <ul class="detail-toc-list">
+              {tocGroups.map((group) => (
+                <li class="detail-toc-item">
+                  <a class="detail-toc-link" href={`#${group.slug}`}>{group.text}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </details>
+      )}
+      <slot />
+      {tags.length > 0 && (
+        <footer class="detail-article-footer">
+          <div class="detail-footer-tags">
+            {tags.map((tag) => <span class="detail-footer-tag">{tag}</span>)}
+          </div>
+        </footer>
+      )}
+    </article>
+  </div>
+</main>
+
+<script>
+  const prose = document.querySelector('[data-detail-prose]');
+  const toc = document.querySelector('[data-detail-toc]');
+  const tocDot = document.querySelector('[data-toc-dot]');
+
+  if (prose) {
+    prose.querySelectorAll('table').forEach((table) => {
+      if (table.parentElement?.classList.contains('prose-table-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'prose-table-wrap';
+      table.parentNode?.insertBefore(wrap, table);
+      wrap.appendChild(table);
+    });
+
+    // Promote standalone markdown images with meaningful alt text into clean captioned figures.
+    prose.querySelectorAll('p').forEach((p) => {
+      if (p.closest('.slide-strip')) return;
+      if (p.children.length !== 1 || p.firstElementChild?.tagName !== 'IMG') return;
+      if ((p.textContent || '').trim().length > 0) return;
+      const img = p.firstElementChild;
+      const alt = (img.getAttribute('alt') || '').trim();
+      const figure = document.createElement('figure');
+      figure.className = 'prose-figure';
+      p.parentNode?.insertBefore(figure, p);
+      figure.appendChild(img);
+      if (alt) {
+        const caption = document.createElement('figcaption');
+        caption.textContent = alt;
+        figure.appendChild(caption);
+      }
+      p.remove();
+    });
+  }
+
+  if (prose && toc) {
+    const groups = Array.from(toc.querySelectorAll('[data-toc-group]'));
+    const allLinks = Array.from(toc.querySelectorAll('[data-toc-link]'));
+    const tocInner = toc.querySelector('.detail-toc-inner');
+
+    toc.querySelectorAll('[data-toc-expander]').forEach((btn) => {
+      btn.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const item = btn.closest('[data-toc-group]');
+        if (!item) return;
+        const expanded = item.classList.toggle('is-expanded');
+        btn.setAttribute('aria-expanded', String(expanded));
+        window.requestAnimationFrame(positionDot);
+      });
+    });
+
+    const targets = allLinks
+      .map((link) => {
+        const id = link.getAttribute('data-toc-link');
+        const parentId = link.getAttribute('data-toc-parent') || id;
+        const el = id ? document.getElementById(id) : null;
+        return el ? { id, parentId, el, link } : null;
+      })
+      .filter(Boolean);
+
+    let activeLinkEl = null;
+
+    const positionDot = () => {
+      if (!tocDot || !tocInner || !activeLinkEl) return;
+      // If active link is inside a collapsed sublist, point to its parent top-level link.
+      const parentGroup = activeLinkEl.closest('[data-toc-group]');
+      let markerLink = activeLinkEl;
+      if (activeLinkEl.classList.contains('is-sub') && parentGroup && !parentGroup.classList.contains('is-expanded')) {
+        markerLink = parentGroup.querySelector(':scope > .detail-toc-link') || activeLinkEl;
+      }
+      const innerRect = tocInner.getBoundingClientRect();
+      const linkRect = markerLink.getBoundingClientRect();
+      const y = linkRect.top - innerRect.top + Math.min(linkRect.height / 2, 10);
+      tocDot.style.setProperty('--toc-dot-y', `${y.toFixed(1)}px`);
+      toc.classList.add('has-active-dot');
+    };
+
+    if (targets.length) {
+      let activeId = '';
+
+      const setActive = (item) => {
+        if (!item || item.id === activeId) return;
+        activeId = item.id;
+        activeLinkEl = item.link;
+
+        for (const entry of targets) {
+          const isCurrent = entry.id === item.id;
+          entry.link.classList.toggle('is-active', isCurrent);
+          if (isCurrent) {
+            entry.link.setAttribute('aria-current', 'location');
+          } else {
+            entry.link.removeAttribute('aria-current');
+          }
+        }
+
+        for (const group of groups) {
+          const isCurrentGroup = group.getAttribute('data-toc-group') === item.parentId;
+          group.classList.toggle('is-current-group', isCurrentGroup);
+        }
+
+        positionDot();
+      };
+
+      const updateActiveHeading = () => {
+        const scrollTop = window.scrollY;
+        const viewportBottom = scrollTop + window.innerHeight;
+        const docHeight = document.documentElement.scrollHeight;
+
+        if (viewportBottom >= docHeight - 36) {
+          setActive(targets[targets.length - 1]);
+          return;
+        }
+
+        const threshold = 110;
+        let current = targets[0];
+        for (const item of targets) {
+          const top = item.el.getBoundingClientRect().top;
+          if (top <= threshold) {
+            current = item;
+          } else {
+            break;
+          }
+        }
+        setActive(current);
+      };
+
+      const updateCollision = () => {
+        const colliders = prose.querySelectorAll('[data-toc-collision]');
+        if (!colliders.length) {
+          toc.classList.remove('is-collision-hidden');
+          return;
+        }
+        const tocRect = toc.getBoundingClientRect();
+        if (tocRect.width === 0 || tocRect.height === 0) return;
+        const pad = 20;
+        let collides = false;
+        for (const el of colliders) {
+          const r = el.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) continue;
+          const overlapsY = r.top < tocRect.bottom + pad && r.bottom > tocRect.top - pad;
+          const isWiderThanProse = r.width > prose.getBoundingClientRect().width + 20;
+          if (overlapsY && isWiderThanProse) {
+            collides = true;
+            break;
+          }
+        }
+        toc.classList.toggle('is-collision-hidden', collides);
+      };
+
+      let ticking = false;
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          updateActiveHeading();
+          updateCollision();
+          ticking = false;
+        });
+      };
+
+      updateActiveHeading();
+      updateCollision();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', () => {
+        updateActiveHeading();
+        positionDot();
+        updateCollision();
+      });
+    }
+  }
+
+  const mobileToc = document.querySelector('.detail-toc-mobile');
+  if (mobileToc) {
+    mobileToc.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileToc.removeAttribute('open');
+      });
+    });
+  }
+</script>

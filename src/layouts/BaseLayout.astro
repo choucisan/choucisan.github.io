@@ -84,7 +84,7 @@ const langOptions = LOCALES.map((code) => ({
     <title>{title}</title>
   </head>
   <body class={bodyClass}>
-    <header class={`site-header ${headerMode === 'glass' ? 'is-visible' : ''}`} data-scroll-header data-header-mode={headerMode}>
+    <header class={`site-header ${(headerMode === 'glass' || headerMode === 'top-only') ? 'is-visible' : ''}`} data-scroll-header data-header-mode={headerMode}>
       <nav class="nav" aria-label={copy.nav.ariaLabel}>
         <a class="brand" href={localizePath('/', locale)}>
           <img class="brand-mark" src="/assets/logo/logo-graph.png" alt="" aria-hidden="true" />
@@ -107,7 +107,7 @@ const langOptions = LOCALES.map((code) => ({
       </nav>
     </header>
     {isMultilingual && (
-      <div class={`lang-switcher ${headerMode === 'glass' ? 'is-glass' : ''}`} data-lang-switcher data-header-mode={headerMode}>
+      <div class={`lang-switcher ${(headerMode === 'glass' || headerMode === 'top-only') ? 'is-glass' : ''}`} data-lang-switcher data-header-mode={headerMode}>
         <button
           class="lang-switcher-button"
           type="button"
@@ -169,15 +169,33 @@ const langOptions = LOCALES.map((code) => ({
     <script>
       const header = document.querySelector('[data-scroll-header]');
       const langSwitcher = document.querySelector('[data-lang-switcher]');
+      const langToggle = langSwitcher?.querySelector('[data-lang-toggle]');
+      const langMenu = langSwitcher?.querySelector('[data-lang-menu]');
       const hero = document.querySelector('.hero');
+
+      const setLangMenuOpen = (open) => {
+        if (!langToggle || !langMenu) return;
+        langToggle.setAttribute('aria-expanded', String(open));
+        langMenu.toggleAttribute('hidden', !open);
+        langSwitcher?.classList.toggle('is-open', open);
+      };
 
       const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
       const updateScene = () => {
-        const fixedGlass = header?.dataset.headerMode === 'glass';
-        const showGlass = fixedGlass || window.scrollY > 80;
+        const mode = header?.dataset.headerMode;
+        const fixedGlass = mode === 'glass';
+        const topOnly = mode === 'top-only';
+        const showGlass = fixedGlass || topOnly || window.scrollY > 80;
         header?.classList.toggle('is-visible', showGlass);
         langSwitcher?.classList.toggle('is-glass', showGlass);
+
+        if (topOnly) {
+          const hideNav = window.scrollY > 48;
+          header?.classList.toggle('is-nav-hidden', hideNav);
+          langSwitcher?.classList.toggle('is-nav-hidden', hideNav);
+          if (hideNav) setLangMenuOpen(false);
+        }
 
         if (!hero) return;
 
@@ -196,16 +214,6 @@ const langOptions = LOCALES.map((code) => ({
       updateScene();
       window.addEventListener('scroll', updateScene, { passive: true });
       window.addEventListener('resize', updateScene);
-
-      const langToggle = langSwitcher?.querySelector('[data-lang-toggle]');
-      const langMenu = langSwitcher?.querySelector('[data-lang-menu]');
-
-      const setLangMenuOpen = (open) => {
-        if (!langToggle || !langMenu) return;
-        langToggle.setAttribute('aria-expanded', String(open));
-        langMenu.toggleAttribute('hidden', !open);
-        langSwitcher?.classList.toggle('is-open', open);
-      };
 
       langToggle?.addEventListener('click', (event) => {
         event.stopPropagation();

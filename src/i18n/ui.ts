@@ -121,6 +121,7 @@ export interface SiteCopy {
     backToPublications: string;
     liveExample: string;
     viewsLabel: string;
+    tocTitle: string;
     cvprTitle: string;
     cvprLede: string;
     cvprLoading: string;
@@ -368,6 +369,7 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
       backToPublications: 'Back to publications',
       liveExample: 'Live Example',
       viewsLabel: 'views',
+      tocTitle: 'Contents',
       cvprTitle: 'CVPR 2026 Paper Explorer',
       cvprLede: 'Search, classify, and read bilingual structured summaries for CVPR 2026 papers.',
       cvprLoading: 'Loading papers...',
@@ -604,6 +606,7 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
       backToPublications: '返回论文列表',
       liveExample: '在线示例',
       viewsLabel: '浏览',
+      tocTitle: '目录',
       cvprTitle: 'CVPR 2026 论文浏览器',
       cvprLede: '检索、分类浏览并阅读 CVPR 2026 论文的中英双语结构化解读。',
       cvprLoading: '正在加载论文...',
@@ -869,6 +872,7 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
       backToPublications: '論文一覧へ戻る',
       liveExample: 'ライブデモ',
       viewsLabel: '閲覧',
+      tocTitle: '目次',
       cvprTitle: 'CVPR 2026 論文エクスプローラー',
       cvprLede: 'CVPR 2026 論文の構造化サマリーを検索・分類して閲覧できます（英・中対応）。',
       cvprLoading: '論文を読み込み中...',
@@ -1134,6 +1138,7 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
       backToPublications: '논문 목록으로 돌아가기',
       liveExample: '라이브 데모',
       viewsLabel: '조회',
+      tocTitle: '목차',
       cvprTitle: 'CVPR 2026 논문 탐색기',
       cvprLede: 'CVPR 2026 논문의 구조화된 영/중 요약을 검색, 분류하고 읽어보세요.',
       cvprLoading: '논문을 불러오는 중...',
@@ -1399,6 +1404,7 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
       backToPublications: 'Zurück zu Publikationen',
       liveExample: 'Live-Beispiel',
       viewsLabel: 'Aufrufe',
+      tocTitle: 'Inhalt',
       cvprTitle: 'CVPR 2026 Paper Explorer',
       cvprLede: 'Durchsuche, klassifiziere und lies strukturierte Zusammenfassungen von CVPR-2026-Papern (EN/ZH).',
       cvprLoading: 'Paper werden geladen...',
@@ -1664,6 +1670,7 @@ export const UI_COPY: Record<Locale, SiteCopy> = {
       backToPublications: 'Retour aux publications',
       liveExample: 'Démo en ligne',
       viewsLabel: 'vues',
+      tocTitle: 'Sommaire',
       cvprTitle: 'Explorateur d’articles CVPR 2026',
       cvprLede: 'Recherchez, classez et lisez des synthèses structurées bilingues (EN/ZH) des articles de CVPR 2026.',
       cvprLoading: 'Chargement des articles...',

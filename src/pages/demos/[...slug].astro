@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleDetailShell from '../../components/ArticleDetailShell.astro';
+import ParallelStreamDiagram from '../../components/editorial/ParallelStreamDiagram.vue';
+import RealtimeHarnessDiagram from '../../components/editorial/RealtimeHarnessDiagram.vue';
+import ParetoScatterChart from '../../components/editorial/ParetoScatterChart.vue';
+import RankedBarChart from '../../components/editorial/RankedBarChart.vue';
+import TrainingPhasesDiagram from '../../components/editorial/TrainingPhasesDiagram.vue';
+import SmallMultiplesBarChart from '../../components/editorial/SmallMultiplesBarChart.vue';
+import MultiSeriesLineChart from '../../components/editorial/MultiSeriesLineChart.vue';
+
+// Dev-only demo showcase: excluded completely from production static builds (`npm run build`).
+export function getStaticPaths() {
+  if (!import.meta.env.DEV) return [];
+  return [{ params: { slug: 'editorial-charts' } }];
+}
+
+const headings = [
+  { depth: 2, slug: 'parallel-decoding', text: 'Parallel Stream' },
+  { depth: 2, slug: 'realtime-harness', text: 'Real-Time Harness' },
+  { depth: 2, slug: 'pareto-scatter', text: 'Pareto Scatter' },
+  { depth: 2, slug: 'latency-bars', text: 'Spotlight Bars' },
+  { depth: 2, slug: 'benchmark-leaderboard', text: 'Benchmark Scores' },
+  { depth: 2, slug: 'training-phases', text: 'Training Phases' },
+  { depth: 2, slug: 'small-multiples', text: 'Small Multiples' },
+  { depth: 2, slug: 'multi-series-line', text: 'Multi-Series Line' }
+];
+
+const latencyRows = [
+  { name: 'Model Alpha', detail: 'high thinking', value: 0.41 },
+  { name: 'Our Interaction Model', detail: 'standalone', value: 0.55, featured: true },
+  { name: 'Realtime Pro', detail: 'v1 max', value: 0.57 },
+  { name: 'Phonic 1.1', detail: 'high', value: 0.80 },
+  { name: 'Voice 3', detail: 'thinking', value: 0.81 },
+  { name: 'Omni 3.8', detail: 'min thinking', value: 1.18 },
+  { name: 'Live 2.1', detail: 'high thinking', value: 1.21 },
+  { name: 'Audio 3.0', detail: 'realtime plus', value: 1.54 }
+];
+
+const benchmarkRows = [
+  { name: 'Agent-X Pro', value: 31.4, featured: true },
+  { name: 'Fable 5.2', value: 28.7 },
+  { name: 'Opus 5.5', value: 26.9 },
+  { name: 'Agent-X Base', value: 24.6 },
+  { name: 'Gemini 4 Neon', value: 24.2 },
+  { name: 'Sol 6.2', value: 19.7 },
+  { name: 'Gemini 4 Carbon', value: 18.2 },
+  { name: 'Haiku 5.5', value: 16.5 },
+  { name: 'Kimi K3.1 Pro', value: 12.4 },
+  { name: 'DeepSeek V4.1', value: 11.1 }
+];
+---
+<BaseLayout
+  locale="en"
+  title="Editorial Interactive Figures Demo (Dev Only) | OneThree"
+  description="Local-only interactive visualization gallery distilled from Thinking Machines Lab articles. Excluded from production builds."
+  headerMode="top-only"
+  bodyClass="detail-reading-body"
+  isMultilingual={false}
+>
+  <ArticleDetailShell
+    backHref="/blogs/"
+    backLabel="← Back to Blogs"
+    kicker="Dev-Only Demo · Not Published"
+    title="Editorial Interactive Figures & Visual Grammar"
+    description="A local-only living showcase of seven reusable Thinking-Machines-inspired interactive chart archetypes for future research blogs and technical posts."
+    date="Local Preview"
+    tags={['Dev-Only Demo', 'Editorial Charts', 'Interactive SVG', 'Design System']}
+    canonicalPath="/demos/editorial-charts/"
+    viewsLabel="views"
+    tocTitle="Contents"
+    headings={headings}
+  >
+    <blockquote>
+      <strong>Dev-only showcase:</strong> This page is generated exclusively during <code>npm run dev</code> and is automatically omitted from <code>npm run build</code> (zero public footprint). See <code>docs/editorial-figures-guide.md</code> and <code>.agents/skills/editorial-figure-craft/SKILL.md</code> for authoring standards and MDX usage.
+    </blockquote>
+
+    <h2 id="parallel-decoding">1. Parallel Stream &amp; Forking</h2>
+    <p>
+      Distilled from <em>Inkling Interaction (Fig. 1)</em>. Best for explaining non-blocking pipelines, KV-cache radix trees, speculative decoding, or asynchronous tool execution where two timelines share prefix state without blocking the primary output stream.
+    </p>
+    <ParallelStreamDiagram client:load />
+
+    <h2 id="realtime-harness">2. Real-Time Multi-Track Harness</h2>
+    <p>
+      Distilled from <em>Inkling Interaction (Fig. 2)</em>. Couples a compact system architecture diagram on the left with an interactive multi-track swimlane timeline on the right so readers can scrub through overlapping modalities and watch active components light up in real time.
+    </p>
+    <RealtimeHarnessDiagram client:load />
+
+    <h2 id="pareto-scatter">3. Pareto Frontier Scatter</h2>
+    <p>
+      Distilled from <em>Inkling Interaction (Fig. 3)</em>. Ideal for two-axis tradeoff plots (quality vs. latency, accuracy vs. cost). Diamonds highlight Pareto-optimal points connected by a light dashed frontier; peers stay muted in cool neutral gray with direct non-overlapping labels.
+    </p>
+    <ParetoScatterChart client:visible />
+
+    <h2 id="latency-bars">4. Spotlight Ranked Bars</h2>
+    <p>
+      Distilled from <em>Inkling Interaction (Fig. 4)</em>. Ultra-clean horizontal ranked comparison with zero grid clutter: right-aligned tabular numerals, inline secondary variant tags, and one brand-azure spotlight bar for the featured system.
+    </p>
+    <RankedBarChart
+      client:visible
+      title="Time to first audio, seconds"
+      subtitle="Lower is better · hover any row to focus"
+      caption="Figure 4 (Demo). Average latency before first spoken token across streaming models. Spotlight blue marks the featured system."
+      rows={latencyRows}
+      decimals={2}
+    />
+
+    <h2 id="benchmark-leaderboard">5. Benchmark Leaderboard Bars</h2>
+    <p>
+      Distilled from <em>TinkerBench (Fig. 1)</em>. Same crisp leaderboard grammar extended with an explicit top axis range (<code>0 — 40</code>) and optional sort toggle for multi-model benchmark evaluations.
+    </p>
+    <RankedBarChart
+      client:visible
+      title="Benchmark scores (mean Pareto lift)"
+      subtitle="0–100 scale · top range axis + scroll-triggered reveal"
+      caption="Figure 5 (Demo). Benchmark leaderboard scores across agent systems with explicit range ticks and tabular numeric alignment."
+      rows={benchmarkRows}
+      showAxis={true}
+      axisMin={0}
+      axisMax={40}
+      decimals={1}
+    />
+
+    <h2 id="training-phases">6. Training Pipeline Phases</h2>
+    <p>
+      Distilled from <em>Inkling 2 Mini Base (Fig. 1)</em>. Clean left-to-right stage architecture with hairline SVG connectors, checkpoint milestone badges, and an interactive inspector drawer so readers can click any stage to examine its training signal and objective.
+    </p>
+    <TrainingPhasesDiagram client:visible />
+
+    <h2 id="small-multiples">7. Small-Multiples Metric Bars</h2>
+    <p>
+      Distilled from <em>Training a Scalable Forecasting Agent (Fig. 8)</em>. Presents 4 tightly aligned metric panels under one shared inline legend. Bars rise progressively when scrolled into view; hovering any legend chip or bar isolates that model tier across all four panels simultaneously.
+    </p>
+    <SmallMultiplesBarChart client:load />
+
+    <h2 id="multi-series-line">8. Multi-Series Line &amp; Error Bars</h2>
+    <p>
+      Distilled from Thinking Machines’ monochrome-blue multi-pass evaluation curves. Combines a sequential light-to-deep blue scale with five distinct geometric markers, vertical error bars, a dashed random-guessing baseline, and scroll-triggered left-to-right progressive drawing.
+    </p>
+    <MultiSeriesLineChart client:visible />
+  </ArticleDetailShell>
+</BaseLayout>
