@@ -155,6 +155,7 @@ const workshopLinks = [
     <script src="/assets/gaokao2025/app.js?v=20260627-2" defer></script>
   ) : (
     <ArticleDetailShell
+      slug={item.slug}
       backHref={localizePath('/workshops/', locale)}
       backLabel={copy.detail.backToWorkshops}
       kicker={item.data.platform}
@@ -163,6 +164,7 @@ const workshopLinks = [
       date={date}
       tags={item.data.tags}
       image={item.data.image}
+      motif={item.data.motif}
       canonicalPath={canonicalPath}
       viewsLabel={copy.detail.viewsLabel}
       tocTitle={copy.detail.tocTitle}

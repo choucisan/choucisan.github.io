@@ -7,7 +7,9 @@ const { item, basePath = '/collections', locale = DEFAULT_LOCALE } = Astro.props
   locale?: Locale;
 };
 const slug = item.slug ?? item.id;
-const tag = item.data.tags?.[0] ?? item.data.platform;
+const meta = item.data.platform;
+const tag = item.data.tags?.[0];
+const showTag = Boolean(tag && tag.toLowerCase() !== meta.toLowerCase());
 const href = localizePath(`${basePath.replace(/\/$/, '')}/${slug}/`, locale);
 const searchText = [
   item.data.title,
@@ -20,16 +22,19 @@ const filterText = [item.data.platform, ...item.data.tags].join('|').toLowerCase
 <a class="card" href={href} data-collection-card data-search={searchText} data-filters={filterText}>
   <span class="card-media">
     <img class="card-image" src={item.data.image} alt="" loading="lazy" />
-    <span class="tag-pill">{tag}</span>
   </span>
   <span class="card-body">
+    <span class="card-eyebrow">
+      <span class="card-meta">{meta}</span>
+      {showTag && <span class="card-dot" aria-hidden="true">·</span>}
+      {showTag && <span class="card-tag">{tag}</span>}
+    </span>
     <h3>{item.data.title}</h3>
     <p>{item.data.description}</p>
-    <span class="card-foot">
-      <span class="card-meta">{item.data.platform}</span>
-      <span class="card-arrow" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-      </span>
+    <span class="card-foot" aria-hidden="true">
+      <svg class="card-arrow-icon" viewBox="0 0 16 16">
+        <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
     </span>
   </span>
 </a>

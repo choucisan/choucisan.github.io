@@ -164,7 +164,35 @@ import MultiSeriesLineChart from '../../components/editorial/MultiSeriesLineChar
 
 ---
 
-## 四、发布前快速自检清单
+## 四、OneThree 数学美学与艺术几何题图系统（Article Hero Motifs）
+
+为了告别单调的“纯细线框”，并避免将列表卡片封面重复塞进文章开头，本站采用**“一文一图、绝不重复”**的原创数学几何题图体系（源码位于 `src/components/editorial/ArticleHeroMotif.astro`，零运行时 JS、5K 视网膜屏无损矢量）。
+
+### 1. 七大视觉表达语言（突破单一线条）
+
+创作新文章题图时，**不要只画均匀细线和空心圆**，应结合文章主题从以下 7 种兼具艺术感、简约感与数学美的语言中组合运用（每张图精选 1–2 种主语言 + 柔和半透明色块层次）：
+
+| 视觉语言 | 核心造型手法 | 适合主题 | 本站代表作 |
+| :--- | :--- | :--- | :--- |
+| **半色调密度场（Halftone & Stipple）** | 半径/透明度随距离或概率分布变化的有序点阵 | 表征空间、概率分布、遥感扫描 | `abr4dl`、`copernicus-browser-zh` |
+| **包豪斯半透明块面（Bauhaus Mass & Wash）** | `5%–24%` 浅蓝/浅灰透明叠加体块 + 实心墨黑/钴蓝锚点 | 代理棱镜、多层文档、视觉光圈、幻灯片叠层 | `claude4office`、`slidehtml-100`、`cvpr_paper` |
+| **等轴测 3D 体素（Isometric Projection）** | 顶面亮、左侧中灰、右侧深蓝/深灰的三面体素立体投影 + 空间样条曲线 | 三维世界、具身智能、无人机、体素与仿真 | `airminecraft` |
+| **晶体三角剖分（Delaunay Faceted Mesh）** | 多面体三角切面配合不同透明度叠色 + 双目对极视锥 | 立体视觉、三维重建、几何深度学习 | `iccv_paper` |
+| **字体贝塞尔解剖（Typographic Bézier）** | 字高基线带、切线控制柄、实心方形锚点与几何雕塑字母 | 字体设计、排版系统、论文模板 | `awesome_designer_fonts`、`arxiv_template` |
+| **对比矩阵与瀑布流（Matrix & Waterfall）** | 对角线高亮相似度矩阵、分层缩进轨迹条与语义色块 | 多模态对齐、Agent 执行轨迹、推理链条 | `dog100k`、`mimo-claude-code` |
+| **空间弧线与球面投影（Arc & Geodesic）** | 建筑级球场/球面投影线 + 缩放密度圆环 / 贝塞尔传球弧 / 倾斜轨道环 | 体育分析、地理信息、空间实验室 | `fwc_games`、`nba_games`、`spacelab` |
+
+### 2. 构图与配色黄金比例
+- **画布比例**：统一 `viewBox="0 0 520 184"`，居中呈现在 `660px` 标题与正文首段之间（最大宽 `520px`），上下保留 `30px–34px` 留白。
+- **面、线、点层次**：
+  - **底面叠色（Wash）**：`rgba(3, 135, 231, 0.04–0.18)` 或 `rgba(30, 31, 30, 0.04–0.08)`，让图形有体量感和艺术层次，不再干瘪；
+  - **结构细线（Hairline）**：`1px` `#ECECEB` / `#DCDCD9` 构建坐标系、对角线或基准网格；
+  - **主轮廓与焦点**：`1.3px–1.85px` 墨黑 `#242424` + OneThree 钴蓝 `#0155BF` / 亮蓝 `#0387E7`（必要时点缀 1 处翠绿 `#0E9972` 作为完成/正向高光）。
+- **一文一图原则**：现有 14 篇博客与项目集已全部拥有专属定制题图（按 `slug` 自动匹配，零重复）；未来每写一篇新博客，优先为其构思 1 个呼应核心概念的新图形加入 `ArticleHeroMotif.astro`（未定制前也会根据 `slug` 哈希自动生成独一无二的 Lissajous 参数曲线兜底，绝不撞图）。
+
+---
+
+## 五、发布前快速自检清单
 
 - **左边缘对齐**：图表标题、图区、左对齐 `Figure N:` 图注与正文严格对齐同一 `660px` 左基准线。
 - **零重叠检查**：所有散点标注、副标签、前沿折线与胶囊间隙在桌面端与移动端均无遮挡。
@@ -174,7 +202,7 @@ import MultiSeriesLineChart from '../../components/editorial/MultiSeriesLineChar
 
 ---
 
-## 五、配套 Antigravity Skill
+## 六、配套 Antigravity Skill
 
 本指南的完整设计规范已同步固化为工作区 Skill：
 - [`.agents/skills/editorial-figure-craft/SKILL.md`](../.agents/skills/editorial-figure-craft/SKILL.md)

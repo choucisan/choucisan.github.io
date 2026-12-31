@@ -1,0 +1,615 @@
+---
+interface Props {
+  slug?: string;
+  tags?: string[];
+  category?: string;
+  variant?: string;
+}
+
+const { slug = 'onethree', variant } = Astro.props;
+
+const hashStr = (str: string) => {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i += 1) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+};
+
+// Normalize slug (strip locale prefix or trailing slashes)
+const cleanSlug = slug.replace(/^\/?(en|zh|ja|ko|de|fr)\//, '').replace(/^\/|\/$/g, '').split('/').pop() || 'onethree';
+
+const KNOWN_MOTIFS = new Set([
+  'abr4dl',
+  'claude4office',
+  'copernicus-browser-zh',
+  'slidehtml-100',
+  'arxiv_template',
+  'awesome_designer_fonts',
+  'cvpr_paper',
+  'iccv_paper',
+  'dog100k',
+  'fwc_games',
+  'nba_games',
+  'mimo-claude-code',
+  'airminecraft',
+  'spacelab'
+]);
+
+const motifId = variant && KNOWN_MOTIFS.has(variant)
+  ? variant
+  : KNOWN_MOTIFS.has(cleanSlug)
+    ? cleanSlug
+    : 'generative-lissajous';
+
+// Precompute mathematical data at build time (zero client JS)
+
+// 1. abr4dl — Halftone sequential dots + parabolic conceptual leap
+const abrDots = Array.from({ length: 6 }, (_, r) =>
+  Array.from({ length: 6 }, (_, c) => {
+    const x = 96 + c * 18;
+    const y = 44 + r * 18;
+    const dist = Math.hypot(c - 2.5, r - 2.5);
+    const rad = Math.max(1.1, 3.3 - dist * 0.62);
+    return { x, y, rad: Number(rad.toFixed(2)), op: Number(Math.max(0.18, 0.72 - dist * 0.14).toFixed(2)) };
+  })
+).flat();
+
+// 2. copernicus-browser-zh — Halftone satellite swath dots along diagonal
+const copSwathDots = Array.from({ length: 14 }, (_, i) => {
+  const t = i / 13;
+  const cx = 114 + t * 292;
+  const cy = 148 - t * 112;
+  return [-14, -5, 5, 14].map((off, j) => ({
+    x: Number((cx + off * 0.42).toFixed(1)),
+    y: Number((cy + off * 0.9).toFixed(1)),
+    r: j === 1 || j === 2 ? 2.1 : 1.35,
+    accent: i % 3 === 0 && (j === 1 || j === 2)
+  }));
+}).flat();
+
+// 3. dog100k — Contrastive 6x6 similarity matrix
+const dogMatrix = Array.from({ length: 6 }, (_, r) =>
+  Array.from({ length: 6 }, (_, c) => {
+    const diag = r === c;
+    const near = Math.abs(r - c) === 1;
+    return {
+      x: 194 + c * 22,
+      y: 28 + r * 22,
+      diag,
+      near,
+      fill: diag
+        ? (r === 2 || r === 3 ? '#0155bf' : '#0387e7')
+        : near
+          ? 'rgba(3, 135, 231, 0.14)'
+          : '#f1f1ef'
+    };
+  })
+).flat();
+
+// 4. airminecraft — Isometric 3D voxel helper (center x, top y, size s)
+const isoCube = (cx: number, cy: number, s = 22) => {
+  const dx = s * 0.866;
+  const dy = s * 0.5;
+  const top = `${cx},${cy - dy} ${cx + dx},${cy} ${cx},${cy + dy} ${cx - dx},${cy}`;
+  const left = `${cx - dx},${cy} ${cx},${cy + dy} ${cx},${cy + dy + s} ${cx - dx},${cy + s}`;
+  const right = `${cx + dx},${cy} ${cx},${cy + dy} ${cx},${cy + dy + s} ${cx + dx},${cy + s}`;
+  return { top, left, right };
+};
+
+const voxelBlocks = [
+  { ...isoCube(166, 108, 22), accent: false },
+  { ...isoCube(204, 120, 22), accent: false },
+  { ...isoCube(242, 98, 22), accent: true },
+  { ...isoCube(280, 118, 22), accent: false },
+  { ...isoCube(242, 76, 22), accent: true },
+  { ...isoCube(318, 104, 22), accent: false },
+  { ...isoCube(356, 118, 22), accent: false }
+];
+
+// 5. nba_games — Scaled spatial shot rings on minimalist half-court
+const nbaShots = [
+  { x: 260, y: 122, r: 9, accent: true },
+  { x: 242, y: 112, r: 6.5, accent: true },
+  { x: 279, y: 110, r: 7, accent: true },
+  { x: 162, y: 106, r: 8, accent: true },
+  { x: 358, y: 104, r: 7.5, accent: true },
+  { x: 204, y: 66, r: 6, accent: false },
+  { x: 316, y: 64, r: 6.5, accent: false },
+  { x: 260, y: 50, r: 8.5, accent: true },
+  { x: 184, y: 84, r: 4.5, accent: false },
+  { x: 334, y: 86, r: 5, accent: false },
+  { x: 226, y: 88, r: 4, accent: false },
+  { x: 296, y: 88, r: 4.5, accent: false }
+];
+
+// 6. cvpr_paper — 6-blade geometric aperture
+const apertureBlades = Array.from({ length: 6 }, (_, i) => i * 60);
+
+// 7. Generative fallback — parametric Lissajous harmonic + halftone ring seeded by slug
+const seed = hashStr(cleanSlug);
+const freqA = 2 + (seed % 3);
+const freqB = 3 + ((seed >> 3) % 2);
+const phase = ((seed % 12) / 12) * Math.PI;
+const lissajousPoints = Array.from({ length: 140 }, (_, i) => {
+  const t = (i / 139) * Math.PI * 2;
+  const x = 260 + 132 * Math.sin(freqA * t + phase);
+  const y = 90 + 58 * Math.sin(freqB * t);
+  return `${x.toFixed(1)},${y.toFixed(1)}`;
+}).join(' ');
+---
+<div class="detail-motif" aria-hidden="true" data-motif={motifId}>
+  {/* 1. abr4dl — Halftone representation cloud -> parabolic conceptual leap -> triad explanatory lenses */}
+  {motifId === 'abr4dl' && (
+    <svg viewBox="0 0 520 184" class="detail-motif-svg">
+      {/* Left: sequential halftone representation field */}
+      {abrDots.map((d) => (
+        <circle cx={d.x} cy={d.y} r={d.rad} fill="#242424" fill-opacity={d.op} />
+      ))}
+      <rect x="82" y="30" width="118" height="118" rx="10" class="m-dash-muted" />
+
+      {/* Right: overlapping translucent explanatory triad (Galileo / Newton / Einstein) */}
+      <circle cx="348" cy="96" r="44" fill="rgba(3, 135, 231, 0.08)" stroke="#0387e7" stroke-width="1.2" />
+      <circle cx="386" cy="78" r="36" fill="rgba(1, 85, 191, 0.11)" stroke="#0155bf" stroke-width="1.35" />
+      <circle cx="384" cy="116" r="30" fill="rgba(30, 31, 30, 0.05)" stroke="#2c2c2c" stroke-width="1.15" />
+
+      {/* Conceptual leap parabolic arc spanning the gap */}
+      <path d="M 190 92 Q 272 10 358 76" class="m-stroke-accent-bold" />
+      <path d="M 190 92 Q 272 28 358 76" class="m-dash-accent" />
+      <circle cx="190" cy="92" r="4" class="m-node-ink" />
+      <circle cx="358" cy="76" r="5" class="m-node-accent" />
+      <circle cx="358" cy="76" r="9.5" fill="none" stroke="rgba(3, 135, 231, 0.3)" stroke-width="1.2" />
+    </svg>
+  )}
+
+  {/* 2. claude4office — Bauhaus stacked documents -> Cobalt glass prism relay -> aligned beam */}
+  {motifId === 'claude4office' && (
+    <svg viewBox="0 0 520 184" class="detail-motif-svg">
+      {/* Left: 3 stacked Office document planes */}
+      <rect x="78" y="42" width="76" height="24" rx="4" fill="#f1f1ef" stroke="#d0d0ce" stroke-width="1" />
+      <rect x="78" y="76" width="76" height="24" rx="4" fill="#e6ecf4" stroke="#b7cde6" stroke-width="1" />
+      <rect x="78" y="110" width="76" height="24" rx="4" fill="#242424" />
+      <line x1="90" y1="54" x2="128" y2="54" stroke="#8a8a88" stroke-width="1.5" stroke-linecap="round" />
+      <line x1="90" y1="88" x2="138" y2="88" stroke="#0155bf" stroke-width="1.5" stroke-linecap="round" />
+      <line x1="90" y1="122" x2="132" y2="122" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+
+      {/* Incoming staggered rays */}
+      <path d="M 154 54 H 204 L 234 84" class="m-stroke-muted" />
+      <line x1="154" y1="88" x2="232" y2="88" class="m-stroke-ink" />
+      <path d="M 154 122 H 204 L 234 92" class="m-stroke-muted" />
+
+      {/* Central Bauhaus Cobalt Glass Prism (CLIProxyAPI TLS + CORS bridge) */}
+      <polygon points="260,30 308,140 212,140" fill="rgba(3, 135, 231, 0.1)" stroke="#0155bf" stroke-width="1.5" stroke-linejoin="round" />
+      <polygon points="260,52 292,126 228,126" fill="rgba(1, 85, 191, 0.12)" />
+      <circle cx="260" cy="94" r="5" fill="#0155bf" />
+
+      {/* Unified aligned outgoing HTTPS beam -> Gateway monolith */}
+      <rect x="286" y="84" width="84" height="8" rx="4" fill="rgba(3, 135, 231, 0.18)" />
+      <line x1="284" y1="88" x2="374" y2="88" class="m-stroke-accent-bold" />
+      <rect x="378" y="54" width="60" height="68" rx="8" fill="#ffffff" stroke="#242424" stroke-width="1.4" />
+      <rect x="390" y="68" width="36" height="8" rx="2" fill="#0387e7" />
+      <rect x="390" y="84" width="26" height="6" rx="2" fill="#d4d4d2" />
+      <rect x="390" y="96" width="32" height="6" rx="2" fill="#d4d4d2" />
+    </svg>
+  )}
+
+  {/* 3. copernicus-browser-zh — Translucent topographic elevation washes + Sentinel halftone orbital swath */}
+  {motifId === 'copernicus-browser-zh' && (
+    <svg viewBox="0 0 520 184" class="detail-motif-svg">
+      {/* Subtle globe meridian frame */}
+      <circle cx="260" cy="92" r="74" fill="rgba(3, 135, 231, 0.035)" stroke="#e4e4e2" stroke-width="1" />
+      {/* Nested topographic wash bands (stepped translucent fills) */}
+      <ellipse cx="256" cy="94" rx="156" ry="54" fill="rgba(3, 135, 231, 0.055)" stroke="#dce7f3" stroke-width="1" />
+      <ellipse cx="264" cy="90" rx="114" ry="38" fill="rgba(3, 135, 231, 0.075)" stroke="#b6d2ee" stroke-width="1" />
+      <ellipse cx="272" cy="86" rx="70" ry="23" fill="rgba(1, 85, 191, 0.09)" stroke="#4c96e0" stroke-width="1.15" />
+      <ellipse cx="278" cy="84" rx="30" ry="10" fill="rgba(1, 85, 191, 0.16)" stroke="#0155bf" stroke-width="1.25" />
+
+      {/* Satellite swath ribbon + halftone scan dots */}
+      <polygon points="104,138 398,26 414,44 120,156" fill="rgba(14, 153, 114, 0.07)" />
+      {copSwathDots.map((d) => (
+        <circle cx={d.x} cy={d.y} r={d.r} fill={d.accent ? '#0155bf' : '#2c2c2c'} fill-opacity={d.accent ? 0.85 : 0.34} />
+      ))}
+      <line x1="108" y1="148" x2="408" y2="34" class="m-stroke-accent-bold" />
+      <circle cx="260" cy="90" r="5" fill="#0155bf" />
+      <circle cx="408" cy="34" r="3.6" fill="#0e9972" />
+    </svg>
+  )}
+
+  {/* 4. slidehtml-100 — Cascading layered 16:9 presentation cards with Bauhaus graphic composition */}
+  {motifId === 'slidehtml-100' && (
+    <svg viewBox="0 0 520 184" class="detail-motif-svg">
+      {/* Back deck cards receding in calm opacity */}
+      <rect x="92" y="52" width="144" height="86" rx="6" fill="#f6f6f4" stroke="#dfdedb" stroke-width="1" />
+      <rect x="134" y="42" width="144" height="86" rx="6" fill="#f1f4f8" stroke="#c8d6e6" stroke-width="1" />
+      <rect x="176" y="34" width="144" height="86" rx="6" fill="#ffffff" stroke="#b9cbe0" stroke-width="1.15" />
+
+      {/* Hero foreground 16:9 slide card */}
+      <rect x="220" y="26" width="188" height="114" rx="7" fill="#ffffff" stroke="#1f1f1f" stroke-width="1.4" />
+      {/* Bauhaus composition inside hero slide */}
+      <rect x="236" y="42" width="66" height="8" rx="2" fill="#1f1f1f" />
+      <rect x="236" y="56" width="44" height="5" rx="2" fill="#c4c4c2" />
+      <circle cx="364" cy="76" r="24" fill="rgba(3, 135, 231, 0.14)" stroke="#0387e7" stroke-width="1.3" />
+      <path d="M 364 52 A 24 24 0 0 1 388 76 L 364 76 Z" fill="#0155bf" />
+      {/* Miniature bar chart inside slide */}
+      <rect x="236" y="96" width="14" height="26" rx="2" fill="#dcdcd9" />
+      <rect x="256" y="84" width="14" height="38" rx="2" fill="#89bce9" />
+      <rect x="276" y="72" width="14" height="50" rx="2" fill="#0155bf" />
+      <line x1="234" y1="123" x2="310" y2="123" stroke="#d4d4d2" stroke-width="1" />
+
+      {/* Subtle index bar underneath */}
+      <line x1="112" y1="160" x2="408" y2="160" class="m-hair" />
+      <rect x="220" y="158" width="56" height="4" rx="2" fill="#0155bf" />
+    </svg>
+  )}
+
+  {/* 5. arxiv_template — Tschichold manuscript canon diagonals + crisp two-column academic spread */}
+  {motifId === 'arxiv_template' && (
+    <svg viewBox="0 0 520 184" class="detail-motif-svg">
+      {/* Paper sheet */}
+      <rect x="164" y="18" width="192" height="148" rx="5" fill="#ffffff" stroke="#242424" stroke-width="1.3" />
+      {/* Classical typographic construction diagonals */}
+      <line x1="164" y1="166" x2="356" y2="18" stroke="rgba(3, 135, 231, 0.22)" stroke-width="1" stroke-dasharray="3 3" />
+      <line x1="164" y1="18" x2="356" y2="166" stroke="rgba(3, 135, 231, 0.14)" stroke-width="1" stroke-dasharray="3 3" />
+
+      {/* Paper title & abstract band */}
+      <rect x="192" y="32" width="136" height="7" rx="2" fill="#1f1f1f" />
+      <rect x="216" y="45" width="88" height="4" rx="2" fill="#a8a8a6" />
+
+      {/* Left column text + formula highlight */}
+      <rect x="180" y="62" width="72" height="4" rx="1.5" fill="#d4d4d2" />
+      <rect x="180" y="71" width="66" height="4" rx="1.5" fill="#d4d4d2" />
+      <rect x="180" y="80" width="70" height="4" rx="1.5" fill="#d4d4d2" />
+      <rect x="180" y="92" width="72" height="16" rx="3" fill="rgba(3, 135, 231, 0.11)" stroke="#0387e7" stroke-width="1" />
+      <rect x="180" y="116" width="68" height="4" rx="1.5" fill="#d4d4d2" />
+      <rect x="180" y="125" width="72" height="4" rx="1.5" fill="#d4d4d2" />
+      <rect x="180" y="134" width="54" height="4" rx="1.5" fill="#d4d4d2" />
+
+      {/* Right column figure block + caption */}
+      <rect x="268" y="62" width="72" height="46" rx="3" fill="#f3f7fc" stroke="#0155bf" stroke-width="1.15" />
+      <polyline points="276,98 292,86 308,90 330,72" fill="none" stroke="#0155bf" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="330" cy="72" r="2.8" fill="#0387e7" />
+      <rect x="268" y="116" width="72" height="4" rx="1.5" fill="#d4d4d2" />
+      <rect x="268" y="125" width="64" height="4" rx="1.5" fill="#d4d4d2" />
+      <rect x="268" y="134" width="70" height="4" rx="1.5" fill="#d4d4d2" />
+
+      {/* Outer crop registration ticks */}
+      <path d="M 148 18 H 158 M 148 166 H 158 M 362 18 H 372 M 362 166 H 372" stroke="#b5b5b3" stroke-width="1" />
+    </svg>
+  )}
+
+  {/* 6. awesome_designer_fonts — Sculptural Bézier letterform anatomy + golden x-height bands */}
+  {motifId === 'awesome_designer_fonts' && (
+    <svg viewBox="0 0 520 184" class="detail-motif-svg">
+      {/* Typographic cap-height / x-height / baseline bands */}
+      <rect x="96" y="72" width="328" height="64" fill="rgba(3, 135, 231, 0.045)" />
+      <line x1="88" y1="36" x2="432" y2="36" class="m-hair" />
+      <line x1="88" y1="72" x2="432" y2="72" stroke="#d4d4d2" stroke-width="1" stroke-dasharray="3 3" />
+      <line x1="88" y1="136" x2="432" y2="136" stroke="#b5b5b3" stroke-width="1" />
+
+      {/* Sculptural geometric "A" (left) */}
+      <path d="M 152 136 L 192 38 L 232 136" fill="none" stroke="#1f1f1f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+      <line x1="167" y1="104" x2="217" y2="104" stroke="#1f1f1f" stroke-width="2.2" />
+      {/* Optical apex circle */}
+      <circle cx="192" cy="38" r="14" fill="none" stroke="rgba(3, 135, 231, 0.35)" stroke-width="1" />
+
+      {/* Sculptural Bézier "a" counter & stem (right) */}
+      <circle cx="308" cy="104" r="32" fill="rgba(1, 85, 191, 0.08)" stroke="#0155bf" stroke-width="2.4" />
+      <line x1="340" y1="72" x2="340" y2="136" stroke="#0155bf" stroke-width="2.6" stroke-linecap="round" />
+
+      {/* Bézier control tangent handles & square anchor nodes */}
+      <line x1="276" y1="72" x2="340" y2="72" stroke="#0387e7" stroke-width="1.1" />
+      <circle cx="276" cy="72" r="3.2" fill="#ffffff" stroke="#0387e7" stroke-width="1.3" />
+      <circle cx="340" cy="72" r="3.2" fill="#ffffff" stroke="#0387e7" stroke-width="1.3" />
+      <rect x="304" y="68" width="8" height="8" fill="#0155bf" />
+      <rect x="188" y="34" width="8" height="8" fill="#1f1f1f" />
+      <rect x="336" y="132" width="8" height="8" fill="#0155bf" />
+    </svg>
+  )}
+
+  {/* 7. cvpr_paper — Bauhaus optical aperture iris + multi-scale feature pyramid */}
+  {motifId === 'cvpr_paper' && (
+    <svg viewBox="0 0 520 184" class="detail-motif-svg">
+      {/* Left: 6-blade geometric optical aperture */}
+      <g transform="translate(194, 92)">
+        <circle r="60" fill="rgba(3, 135, 231, 0.04)" stroke="#dcdcd9" stroke-width="1" />
+        {apertureBlades.map((deg) => (
+          <line
+            x1="-14"
+            y1="-54"
+            x2="42"
+            y2="14"
+            stroke="#2c2c2c"
+            stroke-width="1.1"
+            stroke-opacity="0.65"
+            transform={`rotate(${deg})`}
+          />
+        ))}
+        <circle r="22" fill="#ffffff" stroke="#0155bf" stroke-width="1.6" />
+        <circle r="8" fill="#0387e7" />
+      </g>
+
+      {/* Connector rays into multi-scale vision pyramid */}
+      <line x1="254" y1="62" x2="314" y2="52" class="m-hair-dark" />
+      <line x1="254" y1="122" x2="314" y2="132" class="m-hair-dark" />
+
+      {/* Right: Multi-scale feature maps (descending shaded squares) */}
+      <rect x="314" y="48" width="62" height="88" rx="4" fill="rgba(30, 31, 30, 0.04)" stroke="#b5b5b3" stroke-width="1.1" />
+      <rect x="344" y="60" width="46" height="64" rx="4" fill="rgba(3, 135, 231, 0.1)" stroke="#0387e7" stroke-width="1.2" />
+      <rect x="370" y="72" width="32" height="40" rx="4" fill="rgba(1, 85, 191, 0.18)" stroke="#0155bf" stroke-width="1.4" />
+      <rect x="392" y="83" width="18" height="18" rx="3" fill="#0155bf" />
+    </svg>
+  )}
+
+  {/* 8. iccv_paper — Stereo epipolar frustums + faceted Delaunay translucent crystal */}
+  {motifId === 'iccv_paper' && (
+    <svg viewBox="0 0 520 184" class="detail-motif-svg">
+      {/* Left & right camera frustum lines */}
+      <path d="M 102 92 L 222 44 M 102 92 L 222 140 M 418 92 L 298 44 M 418 92 L 298 140" stroke="#d8d8d5" stroke-width="1" stroke-dasharray="3 3" />
+      <circle cx="102" cy="92" r="5" fill="#242424" />
+      <circle cx="418" cy="92" r="5" fill="#242424" />
+
+      {/* Center faceted Delaunay shaded polyhedron */}
+      <polygon points="260,26 206,76 260,92" fill="rgba(3, 135, 231, 0.15)" stroke="#0155bf" stroke-width="1.2" stroke-linejoin="round" />
+      <polygon points="260,26 314,76 260,92" fill="rgba(1, 85, 191, 0.24)" stroke="#0155bf" stroke-width="1.2" stroke-linejoin="round" />
+      <polygon points="206,76 226,144 260,92" fill="rgba(30, 31, 30, 0.05)" stroke="#3a3a38" stroke-width="1.1" stroke-linejoin="round" />
+      <polygon points="314,76 294,144 260,92" fill="rgba(3, 135, 231, 0.08)" stroke="#0387e7" stroke-width="1.1" stroke-linejoin="round" />
+      <polygon points="226,144 294,144 260,92" fill="rgba(1, 85, 191, 0.12)" stroke="#0155bf" stroke-width="1.2" stroke-linejoin="round" />
+
+      {/* Epipolar baseline */}
+      <line x1="108" y1="92" x2="412" y2="92" stroke="rgba(1, 85, 191, 0.28)" stroke-width="1" />
+      <circle cx="260" cy="92" r="4.2" fill="#0155bf" />
+    </svg>
+  )}
+
+  {/* 9. dog100k — Dual-modality contrastive image-text alignment similarity matrix */}
+  {motifId === 'dog100k' && (
+    <svg viewBox="0 0 520 184" class="detail-motif-svg">
+      {/* Left: Text embedding bars */}
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <rect
+          x="124"
+          y={34 + i * 22}
+          width={36 + ((i * 11) % 20)}
+          height="9"
+          rx="2.5"
+          fill={i === 2 || i === 3 ? '#0155bf' : '#d8d8d5'}
+        />
+      ))}
+
+      {/* Right: Visual patch thumbnails */}
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <g>
+          <rect
+            x="342"
+            y={31 + i * 22}
+            width="16"
+            height="16"
+            rx="3"
+            fill={i === 2 || i === 3 ? 'rgba(3, 135, 231, 0.18)' : '#f1f1ef'}
+            stroke={i === 2 || i === 3 ? '#0387e7' : '#d0d0ce'}
+            stroke-width="1"
+          />
+          <circle cx="350" cy={39 + i * 22} r="3" fill={i === 2 || i === 3 ? '#0155bf' : '#a8a8a6'} />
+        </g>
+      ))}
+
+      {/* Center: 6x6 Contrastive Similarity Matrix */}
+      {dogMatrix.map((cell) => (
+        <rect
+          x={cell.x}
+          y={cell.y}
+          width="18"
+          height="18"
+          rx="3"
+          fill={cell.fill}
+        />
+      ))}
+      <line x1="194" y1="28" x2="322" y2="156" stroke="rgba(255, 255, 255, 0.55)" stroke-width="1.2" stroke-dasharray="2 3" />
+    </svg>
+  )}
+
+  {/* 10. fwc_games — Architectural pitch symmetry + sweeping Bézier passing arcs */}
+  {motifId === 'fwc_games' && (
+    <svg viewBox="0 0 520 184" class="detail-motif-svg">
+      {/* Subtle architectural pitch blueprint */}
+      <rect x="96" y="24" width="328" height="136" rx="4" fill="rgba(14, 153, 114, 0.035)" stroke="#d4d4d2" stroke-width="1.15" />
+      <line x1="260" y1="24" x2="260" y2="160" stroke="#e0e0de" stroke-width="1" />
+      <circle cx="260" cy="92" r="28" fill="none" stroke="#dcdcd9" stroke-width="1.1" />
+      <rect x="96" y="54" width="44" height="76" fill="none" stroke="#e0e0de" stroke-width="1" />
+      <rect x="380" y="54" width="44" height="76" fill="none" stroke="#e0e0de" stroke-width="1" />
+
+      {/* Sweeping tactical passing trajectories */}
+      <path d="M 142 126 Q 204 52 276 82 T 392 66" class="m-stroke-accent-bold" />
+      <path d="M 142 126 Q 214 146 312 114 T 392 66" class="m-dash-accent" />
+      <path d="M 276 82 Q 328 118 394 114" stroke="#0e9972" stroke-width="1.35" fill="none" stroke-linecap="round" />
+
+      {/* Key player / event nodes */}
+      <circle cx="142" cy="126" r="4.5" fill="#242424" />
+      <circle cx="276" cy="82" r="5" fill="#0387e7" />
+      <circle cx="312" cy="114" r="3.6" fill="#ffffff" stroke="#0387e7" stroke-width="1.4" />
+      <circle cx="392" cy="66" r="5.5" fill="#0155bf" />
+      <circle cx="392" cy="66" r="10.5" fill="none" stroke="rgba(1, 85, 191, 0.28)" stroke-width="1.2" />
+    </svg>
+  )}
+
+  {/* 11. nba_games — Minimalist half-court 3pt arc & key + scaled spatial shot-density rings */}
+  {motifId === 'nba_games' && (
+    <svg viewBox="0 0 520 184" class="detail-motif-svg">
+      {/* Half-court baseline & paint */}
+      <line x1="112" y1="154" x2="408" y2="154" stroke="#c8c8c6" stroke-width="1.2" />
+      <rect x="218" y="88" width="84" height="66" fill="rgba(3, 135, 231, 0.045)" stroke="#dcdcd9" stroke-width="1.1" />
+      <circle cx="260" cy="88" r="22" fill="none" stroke="#dcdcd9" stroke-width="1" stroke-dasharray="3 3" />
+      {/* Three-point arc */}
+      <path d="M 142 154 V 114 A 118 118 0 0 1 378 114 V 154" fill="none" stroke="#2c2c2c" stroke-width="1.2" />
+      {/* Rim */}
+      <circle cx="260" cy="136" r="6" fill="none" stroke="#0155bf" stroke-width="1.6" />
+
+      {/* Spatial shot-chart rings (scaled radii) */}
+      {nbaShots.map((s) => (
+        <circle
+          cx={s.x}
+          cy={s.y}
+          r={s.r}
+          fill={s.accent ? 'rgba(3, 135, 231, 0.16)' : 'rgba(30, 31, 30, 0.07)'}
+          stroke={s.accent ? '#0155bf' : '#8a8a88'}
+          stroke-width="1.2"
+        />
+      ))}
+    </svg>
+  )}
+
+  {/* 12. mimo-claude-code — Cascading agent trajectory waterfall & tool-call tree */}
+  {motifId === 'mimo-claude-code' && (
+    <svg viewBox="0 0 520 184" class="detail-motif-svg">
+      {/* Vertical trace spine */}
+      <line x1="118" y1="28" x2="118" y2="154" stroke="#e4e4e2" stroke-width="1.2" />
+      <line x1="184" y1="54" x2="184" y2="128" stroke="rgba(3, 135, 231, 0.25)" stroke-width="1.2" />
+
+      {/* Cascading trajectory bars */}
+      <rect x="118" y="32" width="132" height="14" rx="4" fill="#242424" />
+      <rect x="156" y="54" width="114" height="14" rx="4" fill="rgba(3, 135, 231, 0.2)" stroke="#0387e7" stroke-width="1.1" />
+      <rect x="184" y="76" width="146" height="14" rx="4" fill="#0155bf" />
+      <rect x="228" y="98" width="96" height="14" rx="4" fill="rgba(14, 153, 114, 0.18)" stroke="#0e9972" stroke-width="1.1" />
+      <rect x="184" y="120" width="168" height="14" rx="4" fill="#4b9ae6" />
+      <rect x="278" y="142" width="126" height="14" rx="4" fill="#242424" />
+
+      {/* Branch connectors */}
+      <path d="M 118 61 H 154 M 184 83 H 184 M 184 105 H 226" stroke="#b5b5b3" stroke-width="1.1" />
+      <circle cx="118" cy="39" r="3.4" fill="#242424" />
+      <circle cx="184" cy="83" r="3.8" fill="#0155bf" />
+      <circle cx="404" cy="149" r="4.2" fill="#0e9972" />
+    </svg>
+  )}
+
+  {/* 13. airminecraft — Shaded isometric 3D voxel terrain + smooth drone spline trajectory */}
+  {motifId === 'airminecraft' && (
+    <svg viewBox="0 0 520 184" class="detail-motif-svg">
+      {/* Subtle ground isometric horizon line */}
+      <line x1="94" y1="146" x2="426" y2="146" class="m-hair" />
+
+      {/* 3-tone shaded isometric voxel blocks */}
+      {voxelBlocks.map((b) => (
+        <g>
+          <polygon points={b.top} fill={b.accent ? '#dbeafa' : '#f7f7f5'} stroke={b.accent ? '#0155bf' : '#8a8a88'} stroke-width="1" stroke-linejoin="round" />
+          <polygon points={b.left} fill={b.accent ? '#8bc0ef' : '#e4e4e1'} stroke={b.accent ? '#0155bf' : '#8a8a88'} stroke-width="1" stroke-linejoin="round" />
+          <polygon points={b.right} fill={b.accent ? '#0155bf' : '#c6c6c3'} stroke={b.accent ? '#0155bf' : '#8a8a88'} stroke-width="1" stroke-linejoin="round" />
+        </g>
+      ))}
+
+      {/* Smooth 3D drone flight path sweeping over voxel landscape */}
+      <path d="M 96 112 C 154 46 206 32 252 44 C 296 56 346 26 420 56" class="m-stroke-accent-bold" />
+      <path d="M 96 112 C 154 60 206 46 252 56" class="m-dash-accent" />
+      <circle cx="252" cy="44" r="5" fill="#0387e7" />
+      <circle cx="420" cy="56" r="4" fill="#1f1f1f" />
+    </svg>
+  )}
+
+  {/* 14. spacelab — Tilted orthographic wireframe globe + soft sky wash + geotagged orbital halo */}
+  {motifId === 'spacelab' && (
+    <svg viewBox="0 0 520 184" class="detail-motif-svg">
+      {/* Sweeping tilted orbital halo */}
+      <ellipse cx="260" cy="92" rx="146" ry="34" transform="rotate(-14 260 92)" fill="none" stroke="rgba(3, 135, 231, 0.36)" stroke-width="1.25" stroke-dasharray="4 4" />
+
+      {/* Orthographic globe with soft hemisphere wash */}
+      <circle cx="260" cy="92" r="58" fill="rgba(3, 135, 231, 0.06)" stroke="#242424" stroke-width="1.35" />
+      <ellipse cx="260" cy="92" rx="28" ry="58" fill="none" stroke="#cfcfcd" stroke-width="1" />
+      <ellipse cx="260" cy="92" rx="58" ry="20" fill="none" stroke="#cfcfcd" stroke-width="1" />
+      <line x1="202" y1="92" x2="318" y2="92" stroke="#dcdcd9" stroke-width="1" />
+      <line x1="260" y1="34" x2="260" y2="150" stroke="#dcdcd9" stroke-width="1" />
+
+      {/* Geotagged research nodes */}
+      <circle cx="236" cy="74" r="4.5" fill="#0155bf" />
+      <circle cx="288" cy="84" r="5" fill="#0387e7" />
+      <circle cx="288" cy="84" r="9.5" fill="none" stroke="rgba(3, 135, 231, 0.32)" stroke-width="1.2" />
+      <circle cx="250" cy="116" r="3.6" fill="#0e9972" />
+      <circle cx="386" cy="60" r="4" fill="#0155bf" />
+    </svg>
+  )}
+
+  {/* Generative Fallback — Unique parametric Lissajous harmonic seeded by any new article's slug */}
+  {motifId === 'generative-lissajous' && (
+    <svg viewBox="0 0 520 184" class="detail-motif-svg">
+      <circle cx="260" cy="90" r="68" fill="rgba(3, 135, 231, 0.045)" stroke="#ececeb" stroke-width="1" />
+      <polyline points={lissajousPoints} fill="none" stroke="#0155bf" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+      <circle cx="260" cy="90" r="4.5" fill="#0387e7" />
+      <circle cx="128" cy="90" r="2.5" fill="#b5b5b3" />
+      <circle cx="392" cy="90" r="2.5" fill="#b5b5b3" />
+    </svg>
+  )}
+</div>
+
+<style>
+  .detail-motif {
+    width: min(100%, 520px);
+    margin: 30px auto 0;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .detail-motif-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .m-hair {
+    fill: none;
+    stroke: #ececeb;
+    stroke-width: 1;
+  }
+
+  .m-hair-dark {
+    fill: none;
+    stroke: #c4c4c2;
+    stroke-width: 1.1;
+  }
+
+  .m-stroke-muted {
+    fill: none;
+    stroke: #c8c8c6;
+    stroke-width: 1.15;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .m-stroke-ink {
+    fill: none;
+    stroke: #2c2c2c;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .m-stroke-accent-bold {
+    fill: none;
+    stroke: #0155bf;
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .m-dash-muted {
+    fill: none;
+    stroke: #e0e0de;
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+
+  .m-dash-accent {
+    fill: none;
+    stroke: rgba(3, 135, 231, 0.5);
+    stroke-width: 1.2;
+    stroke-dasharray: 4 4;
+    stroke-linecap: round;
+  }
+
+  .m-node-ink {
+    fill: #242424;
+  }
+
+  .m-node-accent {
+    fill: #0387e7;
+  }
+</style>

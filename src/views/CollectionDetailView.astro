@@ -32,6 +32,7 @@ const links = [
   bodyClass="detail-reading-body"
 >
   <ArticleDetailShell
+    slug={item.slug}
     backHref={localizePath('/collections/', locale)}
     backLabel={copy.detail.backToCollections}
     kicker={item.data.platform}
@@ -40,6 +41,7 @@ const links = [
     date={date}
     tags={item.data.tags}
     image={item.data.image}
+    motif={item.data.motif}
     canonicalPath={canonicalPath}
     viewsLabel={copy.detail.viewsLabel}
     tocTitle={copy.detail.tocTitle}

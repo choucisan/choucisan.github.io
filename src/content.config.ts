@@ -1,6 +1,8 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
+const motifEnum = z.string().optional();
+
 const publications = defineCollection({
   loader: glob({
     pattern: '**/*.{md,mdx}',
@@ -42,6 +44,7 @@ const collectionItems = defineCollection({
     modelscopeUrl: z.string().url().optional(),
     bilibiliUrl: z.string().url().optional(),
     exampleUrl: z.string().url().optional(),
+    motif: motifEnum,
     draft: z.boolean().default(false)
   })
 });
@@ -63,6 +66,7 @@ const workshopItems = defineCollection({
     huggingfaceUrl: z.string().url().optional(),
     modelscopeUrl: z.string().url().optional(),
     bilibiliUrl: z.string().url().optional(),
+    motif: motifEnum,
     draft: z.boolean().default(false)
   })
 });
@@ -80,6 +84,7 @@ const blogs = defineCollection({
     category: z.string(),
     tags: z.array(z.string()).default([]),
     image: z.string(),
+    motif: motifEnum,
     draft: z.boolean().default(false)
   })
 });

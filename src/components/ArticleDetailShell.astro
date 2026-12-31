@@ -1,5 +1,6 @@
 ---
 import 'katex/dist/katex.min.css';
+import ArticleHeroMotif from './editorial/ArticleHeroMotif.astro';
 
 interface HeadingItem {
   depth: number;
@@ -14,14 +15,18 @@ interface ActionLink {
 }
 
 interface Props {
+  slug?: string;
   backHref: string;
   backLabel: string;
   kicker: string;
   title: string;
-  description: string;
+  description?: string;
   date: string;
   tags: string[];
   image?: string;
+  showCover?: boolean;
+  showMotif?: boolean;
+  motif?: string;
   canonicalPath: string;
   viewsLabel: string;
   tocTitle: string;
@@ -30,20 +35,25 @@ interface Props {
 }
 
 const {
+  slug = '',
   backHref,
   backLabel,
   kicker,
   title,
-  description,
   date,
   tags = [],
   image,
+  showCover = false,
+  showMotif = true,
+  motif,
   canonicalPath,
   viewsLabel,
   tocTitle,
   headings = [],
   links = []
 } = Astro.props;
+
+const hasCustomMotif = Astro.slots.has('hero-motif');
 
 interface TocGroup {
   slug: string;
@@ -98,15 +108,9 @@ const showToc = tocGroups.length >= 2;
 <main class="collection-detail detail-reading-page">
   <section class="detail-hero">
     <div class="detail-hero-inner">
-      <div class="detail-hero-nav">
-        <a class="detail-back" href={backHref}>{backLabel}</a>
-      </div>
       <h1>{title}</h1>
-      <p class="detail-description">{description}</p>
       <div class="detail-meta">
         <span>{date}</span>
-        {kicker && <span class="detail-meta-sep" aria-hidden="true">·</span>}
-        {kicker && <span>{kicker}</span>}
         <span
           class="detail-view-counter"
           data-page-views
@@ -115,25 +119,35 @@ const showToc = tocGroups.length >= 2;
           hidden
         >{viewsLabel} —</span>
       </div>
+      {showCover && image ? (
+        <figure class="detail-cover">
+          <img src={image} alt={title} />
+        </figure>
+      ) : hasCustomMotif ? (
+        <div class="detail-motif-slot">
+          <slot name="hero-motif" />
+        </div>
+      ) : showMotif ? (
+        <ArticleHeroMotif slug={slug || canonicalPath} tags={tags} category={kicker} variant={motif} />
+      ) : null}
       {links.length > 0 && (
         <div class="detail-actions">
-          {links.map((link) => (
+          {links.map((link, idx) => (
             <a
-              class={`detail-meta-link ${link.variant ? `is-${link.variant}` : ''}`}
+              class:list={[
+                'detail-action',
+                idx === 0 ? 'is-primary' : 'is-secondary',
+                link.variant ? `is-${link.variant}` : ''
+              ]}
               href={link.href}
               target="_blank"
               rel="noreferrer"
             >
               <span>{link.label}</span>
-              <span class="detail-link-arrow" aria-hidden="true">↗</span>
+              {idx > 0 && <span class="detail-link-chevron" aria-hidden="true">›</span>}
             </a>
           ))}
         </div>
-      )}
-      {image && (
-        <figure class="detail-cover">
-          <img src={image} alt={title} />
-        </figure>
       )}
     </div>
   </section>
@@ -211,9 +225,10 @@ const showToc = tocGroups.length >= 2;
         </details>
       )}
       <slot />
-      {tags.length > 0 && (
+      {(kicker || tags.length > 0) && (
         <footer class="detail-article-footer">
           <div class="detail-footer-tags">
+            {kicker && <span class="detail-footer-tag is-kicker">{kicker}</span>}
             {tags.map((tag) => <span class="detail-footer-tag">{tag}</span>)}
           </div>
         </footer>

@@ -76,7 +76,25 @@ All reusable components live in `src/components/editorial/`. Import them inside 
 
 ---
 
-## 4. Authoring Workflow
+## 4. OneThree Bespoke Mathematical Hero Motifs (`ArticleHeroMotif.astro`)
+
+Never repeat the card preview `image` as a giant banner at the top of an article, and **never reuse the exact same emblem across two posts**. Every blog or collection receives its own original, minimalist mathematical SVG artwork (`src/components/editorial/ArticleHeroMotif.astro`, `viewBox="0 0 520 184"`, zero runtime JS).
+
+### Beyond Plain Lines — 7 Visual Languages to Combine
+Avoid dry line-only wireframes. Combine **translucent geometric mass** (`4%–24%` cobalt/azure/ink washes), **crisp architectural structure** (`1px` `#ECECEB` / `#DCDCD9`), and **1–2 focal visual idioms** tailored to the article's core concept:
+1. **Halftone & Stipple Density Fields** (dot radius/opacity modulation — e.g., `abr4dl`, `copernicus-browser-zh`)
+2. **Bauhaus Translucent Mass & Prisms** (layered translucent solids + ink/cobalt anchors — e.g., `claude4office`, `slidehtml-100`, `cvpr_paper`)
+3. **Isometric 3D Shaded Voxels** (3-tone light/mid/cobalt faces + smooth 3D spline — e.g., `airminecraft`)
+4. **Delaunay Faceted Meshes & Frustums** (alternating translucent triangular crystal facets — e.g., `iccv_paper`)
+5. **Typographic Bézier Anatomy & Manuscript Canons** (x-height wash bands, tangent handles, Tschichold diagonals — e.g., `awesome_designer_fonts`, `arxiv_template`)
+6. **Contrastive Matrices & Trajectory Waterfalls** (diagonal-glow similarity grids, cascading indented trace bars — e.g., `dog100k`, `mimo-claude-code`)
+7. **Spatial Court/Pitch Geometry & Orthographic Globes** (scaled density rings, sweeping Bézier arcs, tilted orbital halos — e.g., `fwc_games`, `nba_games`, `spacelab`)
+
+Whenever authoring a **new blog post or collection**, add a dedicated bespoke motif keyed by its `slug` inside `src/components/editorial/ArticleHeroMotif.astro` (or pass a custom SVG via `<slot name="hero-motif" />`). Unmapped slugs automatically receive a deterministic parametric Lissajous curve fallback so no two pages ever collide.
+
+---
+
+## 5. Authoring Workflow
 
 1. **Preview live archetypes**: Run `npm run dev` and open `/demos/editorial-charts/` (dev-only route in `src/pages/demos/[...slug].astro`; omitted from production `dist/`).
 2. **Keep static articles `.md`, interactive articles `.mdx`**: Import components from `../../components/editorial/...`.
