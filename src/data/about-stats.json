@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T14:00:32.070Z",
+  "updatedAt": "2027-01-02T14:04:14.192Z",
   "github": {
     "stars": 215,
     "repos": 34,
@@ -21,14 +21,14 @@
   "huggingface": {
     "downloads": 2574,
     "totalDownloads": 2574,
-    "monthlyDownloads": 202291,
+    "monthlyDownloads": 191275,
     "projects": 17,
     "source": "https://huggingface.co/choucsan",
     "monthlySource": "https://huggingface.co/api/datasets?author=choucsan&limit=1000&full=true"
   },
   "modelscope": {
-    "downloads": 24415818,
-    "totalDownloads": 24415818,
+    "downloads": 24415828,
+    "totalDownloads": 24415828,
     "projects": 18,
     "models": 2,
     "datasets": 16,
